@@ -29,6 +29,57 @@ body { font-family: var(--font-sans), system-ui, sans-serif; }
 }
 .kocka:hover { transform: translateY(-8px) rotateX(6deg) rotateY(-6deg); box-shadow: 0 1px 0 rgba(255,255,255,.9) inset, 0 -10px 24px rgba(0,0,0,.05) inset, 0 45px 80px -25px rgba(0,0,0,.3), 0 18px 30px -14px rgba(255,154,60,.35); }
 
-.leaflet-container { font-family: inherit; }
 
 @keyframes pop { 0% { transform: scale(.6); opacity: 0 } 70% { transform: scale(1.08) } 100% { transform: scale(1); opacity: 1 } }
+
+/* ---------- hlavná stránka: čierna + sklo ako iPhone ---------- */
+html:has(.cierna), html:has(.cierna) body { background: #000; color: #fff; }
+.cierna { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", var(--font-geist-sans), system-ui, sans-serif; }
+
+@layer components {
+.sklo {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(160deg, rgba(255,255,255,.13) 0%, rgba(255,255,255,.05) 38%, rgba(255,255,255,.025) 62%, rgba(255,255,255,.08) 100%);
+  -webkit-backdrop-filter: blur(28px) saturate(170%);
+  backdrop-filter: blur(28px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.22),
+    inset 0 -1px 0 rgba(255,255,255,.06),
+    inset 0 0 22px rgba(255,255,255,.035),
+    0 24px 60px -20px rgba(0,0,0,.9);
+}
+/* svetlý okraj – hore a dole jasnejší, po stranách slabne (ako iOS) */
+.sklo::before {
+  content: "";
+  position: absolute; inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(170deg, rgba(255,255,255,.55), rgba(255,255,255,.08) 30%, rgba(255,255,255,.04) 70%, rgba(255,255,255,.28));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+/* jemný lesk na hornej hrane */
+.sklo::after {
+  content: "";
+  position: absolute; left: 12%; right: 12%; top: 0; height: 40%;
+  border-radius: inherit;
+  background: radial-gradient(60% 100% at 50% 0%, rgba(255,255,255,.10), transparent 70%);
+  pointer-events: none;
+  z-index: -1;
+}
+}
+.sklo-tlacidlo { transition: transform .35s cubic-bezier(.3,1.6,.5,1); }
+.sklo-tlacidlo:active { transform: scale(.92); }
+
+.karta { transition: transform .5s cubic-bezier(.2,.9,.2,1); }
+@media (hover: hover) { .karta:hover { transform: translateY(-6px) scale(1.01); } }
+
+@keyframes vynor { from { opacity: 0; transform: translateY(24px) scale(.97); filter: blur(8px) } to { opacity: 1; transform: none; filter: none } }
+.vynor { animation: vynor .9s cubic-bezier(.2,.9,.2,1) both; }
+
+.bez-listy { scrollbar-width: none; }
+.bez-listy::-webkit-scrollbar { display: none; }

@@ -32,3 +32,8 @@ npm run dev        # http://localhost:3000
 Vercel → Add New → Project → vybrať repozitár **Voscinar-web** → Deploy. Potom pripojiť doménu (napr. voscinar.sk).
 
 `npm run font` znovu vytvorí 3D písmo (`public/fonts/inter-bold.typeface.json`) z Inter Bold – treba len pri zmene písma.
+
+## Hlavná stránka (nová, čierna so sklom)
+- Texty a fotky troch bublín aj video: `src/config/domov.ts`
+- Fotky nahraj do `public/foto/`, video do `public/video/` (mp4).
+- Konfigurátory sú odložené, ale stále fungujú na adrese `/sluzby/vykop-jamy` atď.

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   description: "Výkopy, základy, ryhy, odvoz zeminy a dovoz materiálu. Nakonfiguruj si prácu a hneď uvidíš cenu.",
 };
 
-export const viewport: Viewport = { themeColor: "#f4f3f1" };
+export const viewport: Viewport = { themeColor: "#000000" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

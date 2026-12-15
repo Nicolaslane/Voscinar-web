@@ -1,86 +1,66 @@
-import Link from "next/link";
-import { Hero } from "@/components/hero";
-import { Menu } from "@/components/menu";
-import { firma } from "@/config/firma";
-import { sluzby } from "@/lib/sluzby";
-import { Kredity } from "@/components/kredity";
+import { MenuSklo } from "@/components/menu-sklo";
+import { karty, video } from "@/config/domov";
 
-const kocky = [
-  {
-    href: "/galeria",
-    nazov: "Galéria",
-    popis: "Naše výkopy, základy a terénne úpravy",
-    ikona: (
-      <svg viewBox="0 0 24 24" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth={1.6}>
-        <rect x="3" y="4" width="18" height="16" rx="3" />
-        <circle cx="9" cy="10" r="2" />
-        <path d="m21 16-5-5-9 9" />
-      </svg>
-    ),
-  },
-  {
-    href: "/kontakt",
-    nazov: "Kontakt",
-    popis: "Zavolaj, napíš, dohodneme obhliadku",
-    ikona: (
-      <svg viewBox="0 0 24 24" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth={1.6}>
-        <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
-      </svg>
-    ),
-  },
-  {
-    href: "/mapa",
-    nazov: "Kde pôsobíme",
-    popis: `${firma.oblast.nazov} a okolie do ${firma.oblast.polomerKm} km`,
-    ikona: (
-      <svg viewBox="0 0 24 24" className="h-10 w-10" fill="none" stroke="currentColor" strokeWidth={1.6}>
-        <path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12Z" />
-        <circle cx="12" cy="9" r="2.5" />
-      </svg>
-    ),
-  },
-];
-
-export default function Home() {
+export default function Domov() {
   return (
-    <main>
-      <Menu />
-      <Hero />
+    <main id="domov" className="cierna relative min-h-dvh overflow-x-clip pb-24">
+      {/* jemné teplé svetlo v pozadí – aby bolo vidno sklo, stránka ostáva čierna */}
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-0">
+        <div className="absolute -top-[20%] left-[10%] h-[70vh] w-[70vw] rounded-full bg-[radial-gradient(closest-side,rgba(190,95,40,.22),transparent)] blur-2xl" />
+        <div className="absolute top-[40%] -right-[15%] h-[60vh] w-[55vw] rounded-full bg-[radial-gradient(closest-side,rgba(120,110,140,.16),transparent)] blur-2xl" />
+      </div>
 
-      <section id="viac" className="mx-auto max-w-6xl px-4 py-24 sm:px-6">
-        <div className="grid gap-6 [perspective:1200px] sm:grid-cols-3 sm:gap-8">
-          {kocky.map((k) => (
-            <Link key={k.href} href={k.href} className="kocka group flex aspect-square flex-col justify-between rounded-[2.5rem] p-7 sm:p-8">
-              <span className="grid h-16 w-16 place-items-center rounded-2xl bg-white text-neutral-900 shadow-md ring-1 ring-black/5 transition group-hover:text-[var(--warm)]">{k.ikona}</span>
-              <span>
-                <span className="block text-2xl font-bold tracking-tight">{k.nazov}</span>
-                <span className="mt-1 block text-sm text-neutral-500">{k.popis}</span>
-              </span>
-            </Link>
+      <MenuSklo />
+
+      <div className="relative mx-auto max-w-6xl px-4 pt-28 sm:px-6 sm:pt-32">
+        {/* 3 zvislé bubliny */}
+        <section id="praca" className="bez-listy -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0">
+          {karty.map((k, i) => (
+            <article
+              key={i}
+              className="sklo karta vynor flex aspect-[3/4.4] w-[78vw] shrink-0 snap-center flex-col rounded-[34px] p-3 sm:w-auto"
+              style={{ animationDelay: `${i * 120}ms` }}
+            >
+              <div className="relative flex-1 overflow-hidden rounded-[24px] bg-white/[0.04] ring-1 ring-white/10">
+                {k.foto ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={k.foto} alt={k.nadpis} className="absolute inset-0 h-full w-full object-cover" />
+                ) : (
+                  <div className="absolute inset-0 grid place-items-center text-white/25">
+                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="3" y="4" width="18" height="16" rx="3" />
+                      <circle cx="9" cy="10" r="1.8" />
+                      <path d="m21 16-5-5-9 9" />
+                    </svg>
+                  </div>
+                )}
+              </div>
+              <div className="px-2 pb-2 pt-4">
+                <h2 className="text-xl font-semibold tracking-tight">{k.nadpis}</h2>
+                <p className="mt-1 text-[15px] leading-snug text-white/60">{k.text}</p>
+              </div>
+            </article>
           ))}
-        </div>
+        </section>
 
-        <div className="mt-24">
-          <h2 className="text-3xl font-bold tracking-tight">Nakonfiguruj si prácu</h2>
-          <p className="mt-2 text-neutral-600">Zadaj rozmery, uvidíš výkres, objem aj cenu. Potom nám to jedným klikom pošleš.</p>
-          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {sluzby.map((s) => (
-              <Link key={s.slug} href={`/sluzby/${s.slug}`} className="group rounded-3xl bg-white p-5 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-lg">
-                <span className="flex items-center justify-between font-semibold">
-                  {s.nazov}
-                  <span className="text-[var(--warm)] transition group-hover:translate-x-1">→</span>
-                </span>
-                <span className="mt-1 block text-sm text-neutral-500">{s.kratko}</span>
-              </Link>
-            ))}
+        {/* ležatá bublina na video */}
+        <section id="video" className="mt-6 sm:mt-8">
+          <div className="sklo vynor rounded-[34px] p-3" style={{ animationDelay: "380ms" }}>
+            <div className="relative aspect-video overflow-hidden rounded-[24px] bg-white/[0.04] ring-1 ring-white/10">
+              {video.src ? (
+                <video src={video.src} poster={video.poster} autoPlay muted loop playsInline controls className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <div className="absolute inset-0 grid place-items-center">
+                  <span className="sklo grid h-16 w-16 place-items-center rounded-full">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="white" className="ml-1 opacity-80"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5Z" /></svg>
+                  </span>
+                </div>
+              )}
+            </div>
+            {video.nadpis && <p className="px-2 pb-1 pt-3 text-lg font-semibold">{video.nadpis}</p>}
           </div>
-        </div>
-      </section>
-
-      <footer className="border-t border-black/5 py-8 text-center text-sm text-neutral-500">
-        © {new Date().getFullYear()} {firma.nazov} · {firma.podtitul}
-        <Kredity className="mt-2" />
-      </footer>
+        </section>
+      </div>
     </main>
   );
 }

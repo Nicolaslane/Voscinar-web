@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Konfigurator } from "@/components/konfigurator";
-import { Menu } from "@/components/menu";
+import { Menu } from "@/components/menu-konfigurator";
 import { najdiSluzbu, sluzby } from "@/lib/sluzby";
 import { firma } from "@/config/firma";
 
