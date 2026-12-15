@@ -1,5 +1,6 @@
 import { MenuSklo } from "@/components/menu-sklo";
-import { karty, video } from "@/config/domov";
+import { video } from "@/config/domov";
+import { Bubliny } from "@/components/bubliny";
 import { firma } from "@/config/firma";
 
 export default function Domov() {
@@ -19,34 +20,7 @@ export default function Domov() {
         </header>
 
         {/* 3 zvislé bubliny */}
-        <section id="praca" className="bez-listy -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0">
-          {karty.map((k, i) => (
-            <article
-              key={i}
-              className="sklo karta vynor flex aspect-[3/4.4] w-[78vw] shrink-0 snap-center flex-col rounded-[34px] p-3 sm:w-auto"
-              style={{ animationDelay: `${150 + i * 120}ms` }}
-            >
-              <div className="relative flex-1 overflow-hidden rounded-[24px] bg-white/[0.04] ring-1 ring-white/10">
-                {k.foto ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={k.foto} alt={k.nadpis} className="absolute inset-0 h-full w-full object-cover" />
-                ) : (
-                  <div className="absolute inset-0 grid place-items-center text-white/25">
-                    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round">
-                      <rect x="3" y="4" width="18" height="16" rx="3" />
-                      <circle cx="9" cy="10" r="1.8" />
-                      <path d="m21 16-5-5-9 9" />
-                    </svg>
-                  </div>
-                )}
-              </div>
-              <div className="px-2 pb-2 pt-4">
-                <h2 className="text-xl font-semibold tracking-tight">{k.nadpis}</h2>
-                <p className="mt-1 text-[15px] leading-snug text-white/60">{k.text}</p>
-              </div>
-            </article>
-          ))}
-        </section>
+        <Bubliny />
 
         {/* ležatá bublina na video */}
         <section id="video" className="mt-6 sm:mt-8">
