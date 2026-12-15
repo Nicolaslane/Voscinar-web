@@ -1,3 +1,4 @@
+import { Pozadie } from "@/components/ui";
 import { MenuSklo } from "@/components/menu-sklo";
 import { video } from "@/config/domov";
 import { Bubliny } from "@/components/bubliny";
@@ -6,11 +7,7 @@ import { firma } from "@/config/firma";
 export default function Domov() {
   return (
     <main id="domov" className="cierna relative min-h-dvh overflow-x-clip pb-24">
-      {/* jemné teplé svetlo v pozadí – aby bolo vidno sklo, stránka ostáva čierna */}
-      <div aria-hidden className="pointer-events-none fixed inset-0 -z-0">
-        <div className="absolute -top-[20%] left-[10%] h-[70vh] w-[70vw] rounded-full bg-[radial-gradient(closest-side,rgba(190,95,40,.22),transparent)] blur-2xl" />
-        <div className="absolute top-[40%] -right-[15%] h-[60vh] w-[55vw] rounded-full bg-[radial-gradient(closest-side,rgba(120,110,140,.16),transparent)] blur-2xl" />
-      </div>
+      <Pozadie />
 
       <MenuSklo />
 

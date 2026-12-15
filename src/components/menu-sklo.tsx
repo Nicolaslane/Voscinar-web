@@ -2,12 +2,9 @@
 
 import { useEffect, useState } from "react";
 import { firma } from "@/config/firma";
+import { kategorie } from "@/config/kategorie";
 
-const polozky = [
-  { nazov: "Domov", href: "#domov" },
-  { nazov: "Naša práca", href: "#praca" },
-  { nazov: "Video", href: "#video" },
-];
+const polozky = [...kategorie.map((k) => ({ nazov: k.nazov, href: `/${k.slug}` })), { nazov: "Video", href: "#video" }];
 
 /** Tri čiarky vľavo hore – sklenené tlačidlo, menu sa rozbalí ako na iPhone. */
 export function MenuSklo() {

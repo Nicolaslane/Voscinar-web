@@ -17,6 +17,8 @@ export type Scena = {
   kopa?: number; // m³ zeminy, ktorá ostáva na pozemku
   tatra?: { jazdy: number; rezim: "odvoz" | "dovoz"; farbaNakladu: string };
   bager?: boolean;
+  mur?: { L: number; H: number; typ: "bloky" | "gabiony" | "lprvky" };
+  potrubie?: { farba: string; r: number; sachty: number; sachtaR: number };
 };
 
 export type Riadok = { nazov: string; detail?: string; suma: number };
@@ -225,6 +227,106 @@ export const sluzby: Sluzba[] = [
     },
   },
 ];
+
+// ---------- oporný múr a prípojky (nový konfigurátor) ----------
+const murTypy = Object.entries(cennik.mur).map(([value, m]) => ({ value, label: m.nazov }));
+sluzby.push(
+  {
+    slug: "oporny-mur",
+    nazov: "Oporný múr",
+    kratko: "Bloky, gabióny, L-prvky",
+    pouzitie: "Zadaj dĺžku a výšku múru a vyber typ – uvidíš ho v 3D aj s odhadom ceny.",
+    polia: [
+      { key: "typ", typ: "vyber", label: "Typ múru", moznosti: murTypy, predvolene: "bloky" },
+      { key: "L", typ: "cislo", label: "Dĺžka múru", jednotka: "m", min: 2, max: 80, krok: 1, predvolene: 12 },
+      { key: "H", typ: "cislo", label: "Výška múru", jednotka: "m", min: 0.6, max: 3.6, krok: 0.1, predvolene: 1.8 },
+      { key: "drenaz", typ: "prepinac", label: "Drenáž za múrom", popis: "Odvedie vodu, aby múr netlačila", predvolene: true },
+    ],
+    vypocet(h) {
+      const typ = (h.typ as keyof typeof cennik.mur) in cennik.mur ? (h.typ as keyof typeof cennik.mur) : "bloky";
+      const m = cennik.mur[typ];
+      const L = num(h, "L"), H = num(h, "H"), A = L * H;
+      const riadky: Riadok[] = [
+        { nazov: `Múr – ${m.nazov.toLowerCase()}`, detail: `${fmt(A)} m² × ${m.cena} €`, suma: A * m.cena },
+        { nazov: "Základ a štrkové lôžko", detail: `${fmt(L, 0)} bm`, suma: L * cennik.murZaklad },
+        { nazov: "Zásyp za múrom", detail: `${fmt(A)} m²`, suma: A * cennik.murZasyp },
+        { nazov: "Presun techniky", suma: cennik.presunTechniky },
+      ];
+      if (h.drenaz) riadky.splice(3, 0, { nazov: "Drenáž", detail: `${fmt(L, 0)} bm`, suma: L * cennik.murDrenaz });
+      return {
+        scena: { mur: { L, H, typ }, bager: true },
+        udaje: [
+          { label: "Plocha múru", hodnota: `${fmt(A)} m²`, zvyraznit: true },
+          { label: "Dĺžka × výška", hodnota: `${fmt(L)} × ${fmt(H)} m` },
+        ],
+        riadky,
+      };
+    },
+  },
+  {
+    slug: "kanalizacna-pripojka",
+    nazov: "Kanalizačná prípojka",
+    kratko: "Ryha, potrubie, revízne šachty",
+    pouzitie: "Dĺžka a hĺbka prípojky, priemer potrubia a počet šácht.",
+    polia: [
+      { key: "L", typ: "cislo", label: "Dĺžka prípojky", jednotka: "m", min: 2, max: 120, krok: 1, predvolene: 15 },
+      { key: "D", typ: "cislo", label: "Hĺbka", jednotka: "m", min: 0.8, max: 3.5, krok: 0.1, predvolene: 1.4 },
+      { key: "dn", typ: "vyber", label: "Potrubie", moznosti: Object.keys(cennik.kanal).map((k) => ({ value: k, label: k })), predvolene: "DN160" },
+      { key: "sachty", typ: "cislo", label: "Revízne šachty", jednotka: "ks", min: 0, max: 6, krok: 1, predvolene: 1 },
+      zeminaPole,
+    ],
+    vypocet(h) {
+      const dn = (h.dn as keyof typeof cennik.kanal) in cennik.kanal ? (h.dn as keyof typeof cennik.kanal) : "DN160";
+      return pripojka(h, cennik.kanal[dn], dn, "#c8562a", Number(dn.slice(2)) / 1000, num(h, "sachty"), cennik.sachta, "Revízne šachty", 0.3);
+    },
+  },
+  {
+    slug: "vodovodna-pripojka",
+    nazov: "Vodovodná prípojka",
+    kratko: "Ryha, PE potrubie, vodomerná šachta",
+    pouzitie: "Dĺžka a hĺbka prípojky (v nezamŕzajúcej hĺbke), priemer a vodomerná šachta.",
+    polia: [
+      { key: "L", typ: "cislo", label: "Dĺžka prípojky", jednotka: "m", min: 2, max: 120, krok: 1, predvolene: 20 },
+      { key: "D", typ: "cislo", label: "Hĺbka", jednotka: "m", min: 1.2, max: 2.5, krok: 0.1, predvolene: 1.4 },
+      { key: "d", typ: "vyber", label: "Potrubie PE", moznosti: Object.keys(cennik.vodovod).map((k) => ({ value: k, label: k })), predvolene: "d32" },
+      { key: "vodomer", typ: "prepinac", label: "Vodomerná šachta", popis: "Osadenie plastovej vodomernej šachty", predvolene: true },
+      zeminaPole,
+    ],
+    vypocet(h) {
+      const d = (h.d as keyof typeof cennik.vodovod) in cennik.vodovod ? (h.d as keyof typeof cennik.vodovod) : "d32";
+      return pripojka(h, cennik.vodovod[d], `PE ${d}`, "#2f6fd6", Number(d.slice(1)) / 1000, h.vodomer ? 1 : 0, cennik.vodomernaSachta, "Vodomerná šachta", 0.5);
+    },
+  },
+);
+
+function pripojka(h: Hodnoty, cenaM: number, potrubie: string, farba: string, priemer: number, ks: number, cenaKs: number, nazovKs: string, sachtaR: number): Vysledok {
+  const z = cennik.vykop[(h.zemina as keyof typeof cennik.vykop) ?? "stredna"] ?? cennik.vykop.stredna;
+  const L = num(h, "L"), D = num(h, "D"), b = 0.6;
+  const objem = L * b * D;
+  const riadky: Riadok[] = [
+    { nazov: "Výkop ryhy", detail: `${fmt(objem)} m³`, suma: objem * z.cena * cennik.ryhaPriplatok },
+    { nazov: `Potrubie ${potrubie} vrátane uloženia`, detail: `${fmt(L, 0)} bm × ${cenaM} €`, suma: L * cenaM },
+    { nazov: "Pieskové lôžko a obsyp", detail: `${fmt(L, 0)} bm`, suma: L * cennik.obsyp },
+    { nazov: "Zásyp a zhutnenie", detail: `${fmt(objem)} m³`, suma: objem * cennik.zasypM3 },
+    { nazov: "Presun techniky", suma: cennik.presunTechniky },
+  ];
+  if (ks) riadky.splice(2, 0, { nazov: nazovKs, detail: `${ks} ks`, suma: ks * cenaKs });
+  return {
+    scena: { jama: { tvar: "ryha", L, b, D }, potrubie: { farba, r: Math.max(0.09, priemer / 2), sachty: ks, sachtaR }, bager: true },
+    udaje: [
+      { label: "Dĺžka potrubia", hodnota: `${fmt(L, 0)} m`, zvyraznit: true },
+      { label: "Vykopaná zemina", hodnota: `${fmt(objem)} m³` },
+    ],
+    riadky,
+  };
+}
+
+/** Odhad ceny od–do (bez DPH). */
+export function odhad(v: Vysledok) {
+  const spolu = Math.max(cennik.minimalnaZakazka, v.riadky.reduce((s, r) => s + r.suma, 0));
+  const zaokr = (n: number) => Math.round(n / 10) * 10;
+  return { od: zaokr(spolu * cennik.rozpatie.od), do: zaokr(spolu * cennik.rozpatie.do) };
+}
 
 export const najdiSluzbu = (slug: string) => sluzby.find((s) => s.slug === slug);
 export const predvolene = (s: Sluzba): Hodnoty => Object.fromEntries(s.polia.map((p) => [p.key, p.predvolene]));

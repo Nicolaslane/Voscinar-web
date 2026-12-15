@@ -37,3 +37,9 @@ Vercel → Add New → Project → vybrať repozitár **Voscinar-web** → Deplo
 - Texty a fotky troch bublín aj video: `src/config/domov.ts`
 - Fotky nahraj do `public/foto/`, video do `public/video/` (mp4).
 - Konfigurátory sú odložené, ale stále fungujú na adrese `/sluzby/vykop-jamy` atď.
+
+## Kategórie, služby, konfigurátor, dopyt
+- Kategórie a služby (názvy, popisy, fotky, čo sa dá konfigurovať): `src/config/kategorie.ts`
+- Ceny pre odhad (aj oporné múry a prípojky, rozpätie od–do): `src/config/cennik.ts`
+- Dopyty e-mailom: na Verceli (Settings → Environment Variables) nastav `RESEND_API_KEY` (z resend.com)
+  a `DOPYT_EMAIL` (kam majú chodiť). Kým nie sú nastavené, formulár zákazníkovi otvorí vyplnený e-mail.

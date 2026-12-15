@@ -1,13 +1,14 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { karty } from "@/config/domov";
 
 type K = (typeof karty)[number];
 
 function Bublina({ k, oneskorenie, className = "" }: { k: K; oneskorenie: number; className?: string }) {
-  return (
-    <article className={`sklo karta vynor flex aspect-[3/4.4] flex-col rounded-[34px] p-3 ${className}`} style={{ animationDelay: `${oneskorenie}ms` }}>
+  const obsah = (
+    <>
       <div className="relative flex-1 overflow-hidden rounded-[24px] bg-white/[0.04] ring-1 ring-white/10">
         {k.foto ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -26,6 +27,17 @@ function Bublina({ k, oneskorenie, className = "" }: { k: K; oneskorenie: number
         <h2 className="text-xl font-semibold tracking-tight">{k.nadpis}</h2>
         <p className="mt-1 text-[15px] leading-snug text-white/60">{k.text}</p>
       </div>
+    </>
+  );
+  const trieda = `sklo karta vynor flex aspect-[3/4.4] flex-col rounded-[34px] p-3 ${className}`;
+  const styl = { animationDelay: `${oneskorenie}ms` };
+  return k.href ? (
+    <Link href={k.href} draggable={false} className={trieda} style={styl}>
+      {obsah}
+    </Link>
+  ) : (
+    <article className={trieda} style={styl}>
+      {obsah}
     </article>
   );
 }

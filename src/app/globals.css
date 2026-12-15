@@ -83,3 +83,14 @@ html:has(.cierna), html:has(.cierna) body { background: #000; color: #fff; }
 
 .bez-listy { scrollbar-width: none; }
 .bez-listy::-webkit-scrollbar { display: none; }
+
+/* iOS prepínač */
+.prepinac { appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 51px; height: 31px; border-radius: 999px; background: rgba(255,255,255,.16); position: relative; cursor: pointer; transition: background .25s; }
+.prepinac::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 3px 8px rgba(0,0,0,.3); transition: transform .3s cubic-bezier(.3,1.4,.5,1); }
+.prepinac:checked { background: #34c759; }
+.prepinac:checked::after { transform: translateX(20px); }
+
+/* posuvník */
+.posuvnik { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: rgba(255,255,255,.14); outline: none; }
+.posuvnik::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: pointer; }
+.posuvnik::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: pointer; }
