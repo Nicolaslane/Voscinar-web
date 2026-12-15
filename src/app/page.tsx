@@ -16,7 +16,6 @@ export default function Domov() {
       <div className="relative mx-auto max-w-6xl px-4 pt-[1.35rem] sm:px-6 sm:pt-[1.85rem]">
         <header className="vynor mb-8 text-center sm:mb-10">
           <h1 className="text-[clamp(1.25rem,2.4vw,1.6rem)] font-semibold tracking-[-0.02em] text-white/85">{firma.nazov}</h1>
-          <p className="mt-0.5 text-[13px] font-medium tracking-wide text-white/40">{firma.podtitul}</p>
         </header>
 
         {/* 3 zvislé bubliny */}
