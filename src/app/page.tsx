@@ -1,5 +1,6 @@
 import { MenuSklo } from "@/components/menu-sklo";
 import { karty, video } from "@/config/domov";
+import { firma } from "@/config/firma";
 
 export default function Domov() {
   return (
@@ -12,14 +13,21 @@ export default function Domov() {
 
       <MenuSklo />
 
-      <div className="relative mx-auto max-w-6xl px-4 pt-28 sm:px-6 sm:pt-32">
+      <div className="relative mx-auto max-w-6xl px-4 pt-24 sm:px-6 sm:pt-20">
+        <header className="vynor mb-10 text-center sm:mb-14">
+          <h1 className="bg-gradient-to-b from-white via-white to-white/55 bg-clip-text pb-2 text-[clamp(3.2rem,11vw,8.5rem)] font-semibold leading-none tracking-[-0.045em] text-transparent">
+            {firma.nazov}
+          </h1>
+          <p className="mt-3 text-[clamp(1rem,2.2vw,1.35rem)] font-medium tracking-tight text-white/55">{firma.podtitul}</p>
+        </header>
+
         {/* 3 zvislé bubliny */}
         <section id="praca" className="bez-listy -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-6 sm:overflow-visible sm:px-0">
           {karty.map((k, i) => (
             <article
               key={i}
               className="sklo karta vynor flex aspect-[3/4.4] w-[78vw] shrink-0 snap-center flex-col rounded-[34px] p-3 sm:w-auto"
-              style={{ animationDelay: `${i * 120}ms` }}
+              style={{ animationDelay: `${150 + i * 120}ms` }}
             >
               <div className="relative flex-1 overflow-hidden rounded-[24px] bg-white/[0.04] ring-1 ring-white/10">
                 {k.foto ? (
@@ -45,7 +53,7 @@ export default function Domov() {
 
         {/* ležatá bublina na video */}
         <section id="video" className="mt-6 sm:mt-8">
-          <div className="sklo vynor rounded-[34px] p-3" style={{ animationDelay: "380ms" }}>
+          <div className="sklo vynor rounded-[34px] p-3" style={{ animationDelay: "550ms" }}>
             <div className="relative aspect-video overflow-hidden rounded-[24px] bg-white/[0.04] ring-1 ring-white/10">
               {video.src ? (
                 <video src={video.src} poster={video.poster} autoPlay muted loop playsInline controls className="absolute inset-0 h-full w-full object-cover" />
