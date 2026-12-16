@@ -94,3 +94,10 @@ html:has(.cierna), html:has(.cierna) body { background: #000; color: #fff; }
 .posuvnik { -webkit-appearance: none; appearance: none; height: 6px; border-radius: 999px; background: rgba(255,255,255,.14); outline: none; }
 .posuvnik::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: pointer; }
 .posuvnik::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,.4); cursor: pointer; }
+
+/* biela žiara ikony pri prejdení kurzorom */
+.ikona svg { transition: filter .3s ease, transform .3s ease; }
+.group:hover .ikona svg, .group:focus-visible .ikona svg {
+  filter: drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 12px rgba(255,255,255,.6)) drop-shadow(0 0 22px rgba(255,255,255,.35));
+  transform: scale(1.08);
+}

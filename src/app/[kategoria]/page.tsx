@@ -38,7 +38,7 @@ export default async function Kategoria({ params }: PageProps<"/[kategoria]">) {
         <Riadok href={`/${k.slug}/konfigurator`} ikona={ikony.konfigurator} nazov="Konfigurátor" />
       </nav>
 
-      <a href={`tel:${tel}`} className="sklo vynor sklo-tlacidlo mt-5 flex items-center gap-4 rounded-[30px] p-2 pr-5" style={{ animationDelay: "300ms" }}>
+      <a href={`tel:${tel}`} className="group sklo vynor sklo-tlacidlo mt-5 flex items-center gap-4 rounded-[30px] p-2 pr-5" style={{ animationDelay: "300ms" }}>
         <span className="flex flex-1 items-center gap-4 px-3 py-4">
           {ikony.telefon}
           <span className="text-[17px] font-semibold leading-tight">Zavolať</span>

@@ -34,7 +34,7 @@ export function Stranka({ spat, nadpis, children, siroka = false }: { spat: stri
 /** Biela ikonka (len symbol). */
 export function Ikona({ children }: { farba?: string; children: ReactNode }) {
   return (
-    <span className="grid h-8 w-8 shrink-0 place-items-center">
+    <span className="ikona grid h-8 w-8 shrink-0 place-items-center">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         {children}
       </svg>
