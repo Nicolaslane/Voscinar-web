@@ -7,5 +7,6 @@ export const karty: { nadpis: string; text: string; foto?: string; href?: string
 ];
 
 export const video: { src?: string; poster?: string; nadpis?: string } = {
-  // src: "/video/ukazka.mp4", // DOPLNIŤ
+  src: "/video/ukazka.mp4",
+  poster: "/video/ukazka.jpg",
 };

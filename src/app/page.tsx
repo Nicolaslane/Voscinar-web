@@ -2,6 +2,7 @@ import { Pozadie } from "@/components/ui";
 import { MenuSklo } from "@/components/menu-sklo";
 import { video } from "@/config/domov";
 import { Bubliny } from "@/components/bubliny";
+import { VideoBublina } from "@/components/video-bublina";
 import { firma } from "@/config/firma";
 
 export default function Domov() {
@@ -24,7 +25,7 @@ export default function Domov() {
           <div className="sklo vynor rounded-[34px] p-3" style={{ animationDelay: "550ms" }}>
             <div className="relative aspect-video overflow-hidden rounded-[24px] bg-white/[0.04] ring-1 ring-white/10">
               {video.src ? (
-                <video src={video.src} poster={video.poster} autoPlay muted loop playsInline controls className="absolute inset-0 h-full w-full object-cover" />
+                <VideoBublina src={video.src} poster={video.poster} />
               ) : (
                 <div className="absolute inset-0 grid place-items-center">
                   <span className="sklo grid h-16 w-16 place-items-center rounded-full">
