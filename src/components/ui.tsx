@@ -31,11 +31,11 @@ export function Stranka({ spat, nadpis, children, siroka = false }: { spat: stri
   );
 }
 
-/** Farebná ikonka ako na iPhone. */
-export function Ikona({ farba, children }: { farba: string; children: ReactNode }) {
+/** Biela ikonka (len symbol). */
+export function Ikona({ children }: { farba?: string; children: ReactNode }) {
   return (
-    <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[12px] shadow-[inset_0_1px_0_rgba(255,255,255,.35)]" style={{ background: farba }}>
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <span className="grid h-8 w-8 shrink-0 place-items-center">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         {children}
       </svg>
     </span>
@@ -81,7 +81,7 @@ export function Sipka() {
 /** Riadok zoznamu (ako v Nastaveniach na iPhone). */
 export function Riadok({ href, ikona, nazov, popis, obrazok }: { href: string; ikona?: ReactNode; nazov: string; popis?: string; obrazok?: string }) {
   return (
-    <Link href={href} className="group flex items-center gap-4 rounded-[22px] px-3 py-3 transition hover:bg-white/[0.06] active:scale-[0.985] active:bg-white/[0.08]">
+    <Link href={href} className="group flex items-center gap-4 rounded-[22px] px-3 py-4 transition hover:bg-white/[0.06] active:scale-[0.985] active:bg-white/[0.08]">
       {ikona}
       {obrazok && (
         // eslint-disable-next-line @next/next/no-img-element
@@ -96,8 +96,8 @@ export function Riadok({ href, ikona, nazov, popis, obrazok }: { href: string; i
   );
 }
 
-export function Oddelovac() {
-  return <div className="ml-[4.6rem] mr-3 h-px bg-white/[0.08]" />;
+export function Oddelovac({ obrazok = false }: { obrazok?: boolean }) {
+  return <div className={`${obrazok ? "ml-[5.25rem]" : "ml-[3.75rem]"} mr-3 h-px bg-white/[0.08]`} />;
 }
 
 /** Veľké tlačidlo. `hlavne` = plné biele, inak sklenené. */

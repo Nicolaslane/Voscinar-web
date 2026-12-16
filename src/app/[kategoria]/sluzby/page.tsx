@@ -22,8 +22,8 @@ export default async function Sluzby({ params }: PageProps<"/[kategoria]/sluzby"
       <nav className="sklo vynor rounded-[30px] p-2" style={{ animationDelay: "100ms" }}>
         {k.sluzby.map((s, i) => (
           <Fragment key={s.slug}>
-            {i > 0 && <Oddelovac />}
-            <Riadok href={`/${k.slug}/sluzby/${s.slug}`} obrazok={s.fotky[0]} nazov={s.nazov} popis={s.kratko} />
+            {i > 0 && <Oddelovac obrazok />}
+            <Riadok href={`/${k.slug}/sluzby/${s.slug}`} obrazok={s.fotky[0]} nazov={s.nazov} />
           </Fragment>
         ))}
       </nav>

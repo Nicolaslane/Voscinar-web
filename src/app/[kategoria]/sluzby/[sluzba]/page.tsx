@@ -33,7 +33,6 @@ export default async function Sluzba({ params }: PageProps<"/[kategoria]/sluzby/
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-5">
             <h2 className="text-[clamp(1.6rem,5vw,2.2rem)] font-semibold leading-tight tracking-tight">{s.nazov}</h2>
-            <p className="mt-1 text-[15px] text-white/75">{s.kratko}</p>
           </div>
         </div>
       </div>
