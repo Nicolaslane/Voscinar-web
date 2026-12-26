@@ -40,6 +40,7 @@ export const cennik = {
     bloky: { nazov: "Betónové bloky", cena: 150 },
     gabiony: { nazov: "Gabióny", cena: 130 },
     lprvky: { nazov: "L-prvky", cena: 170 },
+    monolit: { nazov: "Monolitický betón", cena: 190 },
   },
   murZaklad: 45, // €/bm – výkop pod múr + štrkové lôžko
   murZasyp: 18, // €/m² – zásyp a hutnenie za múrom

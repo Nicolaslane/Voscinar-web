@@ -167,6 +167,7 @@ const MUR = {
   bloky: { hrubka: 0.6, farba: "#cfcac2" },
   gabiony: { hrubka: 1, farba: "#8d877d" },
   lprvky: { hrubka: 0.18, farba: "#bdb8af" },
+  monolit: { hrubka: 0.35, farba: "#b3aea6" },
 } as const;
 
 function Mur({ L, H, typ }: { L: number; H: number; typ: keyof typeof MUR }) {
@@ -180,7 +181,9 @@ function Mur({ L, H, typ }: { L: number; H: number; typ: keyof typeof MUR }) {
       g.translate((x0 + x1) / 2, (y0 + y1) / 2, -hrubka / 2);
       kusy.push(g);
     };
-    if (typ === "lprvky") {
+    if (typ === "monolit") {
+      box(-L / 2, L / 2, 0, H, 0);
+    } else if (typ === "lprvky") {
       for (let x = -L / 2; x < L / 2 - 0.01; x += 1) box(x, Math.min(x + 1, L / 2), 0, H, 0.025);
     } else {
       const v = typ === "bloky" ? 0.6 : 1, d = typ === "bloky" ? 1.2 : 2;

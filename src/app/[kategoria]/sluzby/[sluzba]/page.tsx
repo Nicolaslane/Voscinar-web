@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { kategorie, najdiKategoriu } from "@/config/kategorie";
 import { firma } from "@/config/firma";
 import { Stranka, Tlacidlo } from "@/components/ui";
+import { zdrojeFotiek } from "@/config/fotky-zdroje";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => kategorie.flatMap((k) => k.sluzby.map((s) => ({ kategoria: k.slug, sluzba: s.slug })));
@@ -23,6 +24,7 @@ export default async function Sluzba({ params }: PageProps<"/[kategoria]/sluzby/
   const { k, s } = await najdi(params);
   if (!k || !s) notFound();
   const [hlavna, ...dalsie] = s.fotky;
+  const kredity = s.fotky.filter((f) => zdrojeFotiek[f]);
 
   return (
     <Stranka spat={`/${k.slug}/sluzby`} nadpis={k.nazov}>
@@ -61,6 +63,32 @@ export default async function Sluzba({ params }: PageProps<"/[kategoria]/sluzby/
             </div>
           ))}
         </section>
+      )}
+
+      {kredity.length > 0 && (
+        <p className="mt-6 px-2 text-[11px] leading-relaxed text-white/35">
+          Ilustračné foto (Wikimedia Commons):{" "}
+          {kredity.map((f, i) => {
+            const z = zdrojeFotiek[f];
+            return (
+              <span key={f}>
+                {i > 0 && " · "}
+                <a href={z.zdroj} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 hover:text-white/60">
+                  {z.autor}
+                </a>
+                {", "}
+                {z.licenciaUrl ? (
+                  <a href={z.licenciaUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 hover:text-white/60">
+                    {z.licencia}
+                  </a>
+                ) : (
+                  z.licencia
+                )}
+              </span>
+            );
+          })}
+          . Fotky boli orezané a zmenšené.
+        </p>
       )}
     </Stranka>
   );

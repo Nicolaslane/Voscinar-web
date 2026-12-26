@@ -28,13 +28,13 @@ export const kategorie: Kategoria[] = [
     sluzby: [
       {
         slug: "betonove-bloky",
-        nazov: "Múry z betónových blokov",
+        nazov: "Skladané múry z betónových blokov",
         kratko: "Masívne bloky ukladané bagrom",
         popis: [
           "Veľké betónové bloky ukladáme bagrom s drapákom – rýchlo, presne a bez debnenia. Múr je hneď nosný.",
           "Pod múr pripravíme štrkové lôžko, za múr drenáž a zásyp hutníme po vrstvách. Pri vyšších múroch vkladáme geomreže.",
         ],
-        fotky: ["/foto/praca-1.webp"],
+        fotky: ["/foto/skladane-1.webp", "/foto/skladane-2.webp", "/foto/skladane-3.webp", "/foto/bloky-detail.webp", "/foto/praca-1.webp"],
         konfig: { sluzba: "oporny-mur", hodnoty: { typ: "bloky" } },
       },
       {
@@ -45,7 +45,7 @@ export const kategorie: Kategoria[] = [
           "Gabióny sú pevné, priepustné pre vodu a dobre zapadnú do prírody. Hodia sa na svahy, záhrady aj spevnenie brehov.",
           "Koše osadíme na zhutnený podklad, vyplníme kameňom a zviažeme do jedného celku.",
         ],
-        fotky: ["/foto/praca-1.webp"],
+        fotky: ["/foto/gabiony-1.webp", "/foto/gabiony-2.webp"],
         konfig: { sluzba: "oporny-mur", hodnoty: { typ: "gabiony" } },
       },
       {
@@ -56,8 +56,19 @@ export const kategorie: Kategoria[] = [
           "L-prvky sú tenké a vysoké prefabrikáty – ideálne tam, kde je málo miesta, napríklad pri príjazdovej ceste alebo hranici pozemku.",
           "Osadíme ich na betónový základ, vyrovnáme do línie a zasypeme.",
         ],
-        fotky: ["/foto/praca-1.webp"],
+        fotky: ["/foto/lprvky-1.webp", "/foto/lprvky-2.webp"],
         konfig: { sluzba: "oporny-mur", hodnoty: { typ: "lprvky" } },
+      },
+      {
+        slug: "monoliticke-mury",
+        nazov: "Monolitické betónové múry",
+        kratko: "Betón liaty do debnenia",
+        popis: [
+          "Monolitický múr sa betónuje priamo na mieste do debnenia s oceľovou výstužou. Je najpevnejší a dá sa urobiť v akomkoľvek tvare a výške podľa statika.",
+          "Pripravíme výkop a základ, osadíme debnenie, vybetónujeme a za múr dáme drenáž a zásyp.",
+        ],
+        fotky: ["/foto/monolit-1.webp"],
+        konfig: { sluzba: "oporny-mur", hodnoty: { typ: "monolit" } },
       },
     ],
   },
@@ -74,7 +85,7 @@ export const kategorie: Kategoria[] = [
         popis: [
           "Vykopeme jamu presne podľa rozmerov – so zvislými alebo šikmými stenami. Zeminu necháme na pozemku alebo ju odvezieme.",
         ],
-        fotky: ["/foto/praca-2.webp"],
+        fotky: ["/foto/vykopy-1.webp", "/foto/praca-2.webp", "/foto/vykopy-3.webp"],
         konfig: { sluzba: "vykop-jamy" },
       },
       {
@@ -82,15 +93,18 @@ export const kategorie: Kategoria[] = [
         nazov: "Výkop základov",
         kratko: "Základové pásy pre dom, garáž, plot",
         popis: ["Výkop základových pásov podľa projektu, s presnou hĺbkou a rovným dnom pripraveným na betonáž."],
-        fotky: ["/foto/praca-2.webp"],
+        fotky: ["/foto/vykopy-2.webp", "/foto/praca-2.webp"],
         konfig: { sluzba: "vykop-zakladov" },
       },
       {
         slug: "uprava-terenu",
-        nazov: "Úprava terénu",
-        kratko: "Planírovanie, zarovnanie, hutnenie",
-        popis: ["Zarovnáme pozemok pod trávnik, dlažbu alebo základovú dosku. Na požiadanie plochu zhutníme."],
-        fotky: ["/foto/praca-2.webp"],
+        nazov: "Úprava a modelácia terénu",
+        kratko: "Planírovanie, svahovanie, hutnenie",
+        popis: [
+          "Zarovnáme pozemok pod trávnik, dlažbu alebo základovú dosku, vymodelujeme svahy, terasy a spády pre odtok vody.",
+          "Na požiadanie plochu zhutníme a pripravíme na ďalšie práce.",
+        ],
+        fotky: ["/foto/modelacia-1.webp", "/foto/modelacia-2.webp", "/foto/modelacia-3.webp"],
         konfig: { sluzba: "uprava-terenu" },
       },
       {
@@ -98,7 +112,7 @@ export const kategorie: Kategoria[] = [
         nazov: "Odvoz zeminy",
         kratko: "Zemina, sutina, výkopok",
         popis: ["Naložíme a odvezieme zeminu aj sutinu. Vopred vieš, koľkokrát sa auto otočí."],
-        fotky: ["/foto/praca-2.webp"],
+        fotky: ["/foto/praca-2.webp", "/foto/vykopy-3.webp"],
         konfig: { sluzba: "odvoz-zeminy" },
       },
       {
@@ -150,6 +164,37 @@ export const kategorie: Kategoria[] = [
         popis: ["Vykopeme jamu, osadíme žumpu, ČOV alebo vsakovacie bloky a napojíme ich na prípojku."],
         fotky: ["/foto/praca-3.webp"],
         konfig: { sluzba: "vykop-jamy", hodnoty: { L: 4, W: 3, D: 2.5 } },
+      },
+      {
+        slug: "zadrzne-nadrze",
+        nazov: "Zádržné nádrže a jazerá",
+        kratko: "Retenčné nádrže, poldre, jazierka",
+        popis: [
+          "Vykopeme a vymodelujeme zádržnú (retenčnú) nádrž, polder alebo jazero – so svahmi, nátokom a bezpečnostným prelivom.",
+          "Nádrž zadrží dažďovú vodu z pozemku či areálu a postupne ju pustí ďalej, takže chráni pred zaplavením.",
+        ],
+        fotky: ["/foto/jazera-1.webp", "/foto/jazera-2.webp"],
+        konfig: { sluzba: "vykop-jamy", hodnoty: { L: 20, W: 12, D: 2, svah: true } },
+      },
+      {
+        slug: "cistenie-jarkov",
+        nazov: "Čistenie jarkov a priekop",
+        kratko: "Odstránenie nánosov, obnova spádu",
+        popis: [
+          "Vyčistíme zanesené jarky, priekopy a rigoly od bahna, nánosov a náletových drevín, aby voda znova odtekala.",
+          "Obnovíme pôvodný profil a spád, nánosy naložíme a odvezieme.",
+        ],
+        fotky: ["/foto/jarky-1.webp", "/foto/jarky-2.webp"],
+      },
+      {
+        slug: "vodohospodarske-prace",
+        nazov: "Spevnenie brehov a vodohospodárske práce",
+        kratko: "Brehy, toky, protipovodňové úpravy",
+        popis: [
+          "Spevňujeme brehy potokov a kanálov lomovým kameňom, upravujeme koryta a robíme protipovodňové valy a priepusty.",
+          "Práce pri vode robíme šetrne a podľa podmienok správcu toku.",
+        ],
+        fotky: ["/foto/vodohosp-1.webp", "/foto/vodohosp-2.webp"],
       },
     ],
   },

@@ -17,7 +17,7 @@ export type Scena = {
   kopa?: number; // m³ zeminy, ktorá ostáva na pozemku
   tatra?: { jazdy: number; rezim: "odvoz" | "dovoz"; farbaNakladu: string };
   bager?: boolean;
-  mur?: { L: number; H: number; typ: "bloky" | "gabiony" | "lprvky" };
+  mur?: { L: number; H: number; typ: "bloky" | "gabiony" | "lprvky" | "monolit" };
   potrubie?: { farba: string; r: number; sachty: number; sachtaR: number };
 };
 
