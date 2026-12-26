@@ -67,7 +67,7 @@ export const kategorie: Kategoria[] = [
           "Monolitický múr sa betónuje priamo na mieste do debnenia s oceľovou výstužou. Je najpevnejší a dá sa urobiť v akomkoľvek tvare a výške podľa statika.",
           "Pripravíme výkop a základ, osadíme debnenie, vybetónujeme a za múr dáme drenáž a zásyp.",
         ],
-        fotky: ["/foto/monolit-2.webp", "/foto/monolit-3.webp"],
+        fotky: ["/foto/monolit-uvod.webp", "/foto/monolit-vlastne-6.webp", "/foto/monolit-vlastne-5.webp", "/foto/monolit-vlastne-2.webp", "/foto/monolit-vlastne-3.webp", "/foto/monolit-vlastne-4.webp", "/foto/monolit-vlastne-1.webp"],
         konfig: { sluzba: "oporny-mur", hodnoty: { typ: "monolit" } },
       },
     ],
