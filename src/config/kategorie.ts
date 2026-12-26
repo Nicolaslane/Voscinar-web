@@ -138,7 +138,7 @@ export const kategorie: Kategoria[] = [
         popis: [
           "Kompletná kanalizačná prípojka od domu po verejnú sieť: výkop ryhy, pieskové lôžko, uloženie potrubia v spáde, revízne šachty a zásyp.",
         ],
-        fotky: ["/foto/praca-3.webp"],
+        fotky: ["/foto/kanal-1.webp", "/foto/kanal-2.webp", "/foto/kanal-3.webp", "/foto/sachta-1.webp"],
         konfig: { sluzba: "kanalizacna-pripojka" },
       },
       {
@@ -146,7 +146,7 @@ export const kategorie: Kategoria[] = [
         nazov: "Vodovodná prípojka",
         kratko: "PE potrubie, vodomerná šachta",
         popis: ["Vodovodnú prípojku uložíme do nezamŕzajúcej hĺbky, osadíme vodomernú šachtu a ryhu zasypeme."],
-        fotky: ["/foto/praca-3.webp"],
+        fotky: ["/foto/vodovod-1.webp", "/foto/vodovod-2.webp", "/foto/vodovod-3.webp"],
         konfig: { sluzba: "vodovodna-pripojka" },
       },
       {
@@ -154,7 +154,7 @@ export const kategorie: Kategoria[] = [
         nazov: "Výkop ryhy",
         kratko: "Pre vodu, kanalizáciu, elektriku",
         popis: ["Úzke aj hlboké ryhy pre všetky druhy prípojok a káblov. Po uložení ryhu zasypeme a zhutníme."],
-        fotky: ["/foto/praca-3.webp"],
+        fotky: ["/foto/ryha-1.webp", "/foto/ryha-2.webp", "/foto/ryha-3.webp", "/foto/praca-3.webp"],
         konfig: { sluzba: "vykop-ryhy" },
       },
       {
@@ -162,7 +162,7 @@ export const kategorie: Kategoria[] = [
         nazov: "Žumpy a vsakovacie systémy",
         kratko: "Výkop, osadenie, napojenie",
         popis: ["Vykopeme jamu, osadíme žumpu, ČOV alebo vsakovacie bloky a napojíme ich na prípojku."],
-        fotky: ["/foto/praca-3.webp"],
+        fotky: ["/foto/zumpa-1.webp", "/foto/sachta-1.webp", "/foto/praca-3.webp"],
         konfig: { sluzba: "vykop-jamy", hodnoty: { L: 4, W: 3, D: 2.5 } },
       },
       {
