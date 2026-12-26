@@ -34,7 +34,7 @@ export const kategorie: Kategoria[] = [
           "Veľké betónové bloky ukladáme bagrom s drapákom – rýchlo, presne a bez debnenia. Múr je hneď nosný.",
           "Pod múr pripravíme štrkové lôžko, za múr drenáž a zásyp hutníme po vrstvách. Pri vyšších múroch vkladáme geomreže.",
         ],
-        fotky: ["/foto/skladane-1.webp", "/foto/skladane-2.webp", "/foto/skladane-3.webp", "/foto/bloky-detail.webp", "/foto/praca-1.webp"],
+        fotky: ["/foto/skladane-1.webp", "/foto/skladane-2.webp", "/foto/skladane-3.webp", "/foto/skladane-4.webp"],
         konfig: { sluzba: "oporny-mur", hodnoty: { typ: "bloky" } },
       },
       {
@@ -67,7 +67,7 @@ export const kategorie: Kategoria[] = [
           "Monolitický múr sa betónuje priamo na mieste do debnenia s oceľovou výstužou. Je najpevnejší a dá sa urobiť v akomkoľvek tvare a výške podľa statika.",
           "Pripravíme výkop a základ, osadíme debnenie, vybetónujeme a za múr dáme drenáž a zásyp.",
         ],
-        fotky: ["/foto/monolit-1.webp"],
+        fotky: ["/foto/monolit-2.webp", "/foto/monolit-3.webp"],
         konfig: { sluzba: "oporny-mur", hodnoty: { typ: "monolit" } },
       },
     ],
