@@ -34,7 +34,7 @@ export const kategorie: Kategoria[] = [
           "Veľké betónové bloky ukladáme bagrom s drapákom – rýchlo, presne a bez debnenia. Múr je hneď nosný.",
           "Pod múr pripravíme štrkové lôžko, za múr drenáž a zásyp hutníme po vrstvách. Pri vyšších múroch vkladáme geomreže.",
         ],
-        fotky: ["/foto/skladane-1.webp", "/foto/skladane-2.webp", "/foto/skladane-3.webp", "/foto/skladane-4.webp"],
+        fotky: ["/foto/skladane-vlastne-1.webp", "/foto/skladane-vlastne-2.webp", "/foto/skladane-vlastne-3.webp", "/foto/skladane-vlastne-4.webp", "/foto/skladane-vlastne-5.webp", "/foto/skladane-vlastne-6.webp"],
         konfig: { sluzba: "oporny-mur", hodnoty: { typ: "bloky" } },
       },
       {

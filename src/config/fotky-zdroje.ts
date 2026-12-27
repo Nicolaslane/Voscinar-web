@@ -3,9 +3,6 @@
 export type ZdrojFotky = { autor: string; licencia: string; licenciaUrl: string; zdroj: string };
 
 export const zdrojeFotiek: Record<string, ZdrojFotky> = {
-  "/foto/skladane-1.webp": { autor: "Redi-Rock International", licencia: "CC BY 2.0", licenciaUrl: "https://creativecommons.org/licenses/by/2.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Redi-Rock-retaining-walls-Mid-Hudson-Concrete-Liberty-National-Golf-Course.jpg" },
-  "/foto/skladane-2.webp": { autor: "Redi-Rock International", licencia: "CC BY 2.0", licenciaUrl: "https://creativecommons.org/licenses/by/2.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Redi-Rock-cobblestone-reinforced-development-WilbertPrecast-Argonne-6-edit_(30190597832).jpg" },
-  "/foto/skladane-3.webp": { autor: "Redi-Rock International", licencia: "CC BY 2.0", licenciaUrl: "https://creativecommons.org/licenses/by/2.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Redi-Rock_Cobblestone_Hybrid_HousingDevelopment_WilbertPrecast_ArgonneDevelopment_11_(36794901572).jpg" },
   "/foto/gabiony-1.webp": { autor: "Encik Tekateki", licencia: "CC0", licenciaUrl: "https://creativecommons.org/publicdomain/zero/1.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Gabion_Wall.jpg" },
   "/foto/gabiony-2.webp": { autor: "Globetrotter19", licencia: "CC BY-SA 3.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/3.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Gabion_bench(es)_and_the_Wall_of_Nations,_2020_Marcali.jpg" },
   "/foto/lprvky-1.webp": { autor: "運動会プロテインパワー", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:L_type_retaining_walls_2023-04_1.jpg" },
@@ -33,5 +30,4 @@ export const zdrojeFotiek: Record<string, ZdrojFotky> = {
   "/foto/vodovod-1.webp": { autor: "Chris", licencia: "CC BY-SA 2.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/2.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Installation_of_new_water_main_main_from_Covenham_Reservoir_(3)_-_geograph.org.uk_-_8233420.jpg" },
   "/foto/vodovod-2.webp": { autor: "Chris", licencia: "CC BY-SA 2.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/2.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Installation_of_new_water_main_main_from_Covenham_Reservoir_(2)_-_geograph.org.uk_-_8233417.jpg" },
   "/foto/vodovod-3.webp": { autor: "NAVFAC", licencia: "CC BY 2.0", licenciaUrl: "https://creativecommons.org/licenses/by/2.0/", zdroj: "https://commons.wikimedia.org/wiki/File:PWD_Great_Lakes_water_main_installation_(14058449987).jpg" },
-  "/foto/skladane-4.webp": { autor: "Redi-Rock International", licencia: "CC BY 2.0", licenciaUrl: "https://creativecommons.org/licenses/by/2.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Redi-Rock_cobblestone-gravity-park-FosterSupply-ParkersbergRiverpointPark4_(24870053564).jpg" },
 };
