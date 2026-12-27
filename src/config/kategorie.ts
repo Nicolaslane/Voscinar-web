@@ -123,6 +123,17 @@ export const kategorie: Kategoria[] = [
         konfig: { sluzba: "uprava-terenu" },
       },
       {
+        slug: "spevnene-plochy",
+        nazov: "Spevnené plochy",
+        kratko: "Podklady pre cesty, parkoviská, dvory a príjazdy",
+        popis: [
+          "Pripravíme podklad pre cestu, parkovisko, dvor alebo príjazd k domu – odstránime ornicu, vymeníme nevhodnú zeminu a navezieme štrkové vrstvy.",
+          "Každú vrstvu zrovnáme do spádu a zhutníme, aby plocha uniesla autá aj ťažkú techniku a nesadala. Osadíme aj obrubníky a pripravíme plochu pod dlažbu alebo asfalt.",
+        ],
+        fotky: ["/foto/plochy-uvod.webp", "/foto/teren-5.webp", "/foto/plochy-3.webp", "/foto/teren-9.webp"],
+        konfig: { sluzba: "uprava-terenu", hodnoty: { hutnenie: true } },
+      },
+      {
         slug: "odvoz-zeminy",
         nazov: "Odvoz zeminy",
         kratko: "Zemina, sutina, výkopok",
