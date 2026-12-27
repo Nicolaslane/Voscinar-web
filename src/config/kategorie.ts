@@ -91,10 +91,13 @@ export const kategorie: Kategoria[] = [
       },
       {
         slug: "vykop-zakladov",
-        nazov: "Výkop základov",
-        kratko: "Základové pásy pre dom, garáž, plot",
-        popis: ["Výkop základových pásov podľa projektu, s presnou hĺbkou a rovným dnom pripraveným na betonáž."],
-        fotky: ["/foto/vykopy-2.webp", "/foto/praca-2.webp"],
+        nazov: "Výkopy základov a rýh",
+        kratko: "Základové pásy, ryhy pre siete a prípojky",
+        popis: [
+          "Vykopeme základové pásy pre dom, garáž alebo plot presne podľa projektu – výšky kontrolujeme rotačným laserom, dno je rovné a pripravené na betonáž.",
+          "Kopeme aj ryhy pre vodu, kanalizáciu, elektrinu a plyn, na pozemku aj v uliciach. Zeminu uložíme vedľa na spätný zásyp alebo ju odvezieme.",
+        ],
+        fotky: ["/foto/zaklady-uvod.webp", "/foto/zaklady-7.webp", "/foto/zaklady-2.webp", "/foto/zaklady-3.webp", "/foto/zaklady-4.webp", "/foto/zaklady-6.webp", "/foto/zaklady-8.webp", "/foto/zaklady-9.webp", "/foto/zaklady-10.webp", "/foto/zaklady-5.webp"],
         konfig: { sluzba: "vykop-zakladov" },
       },
       {
