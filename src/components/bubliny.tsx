@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { karty } from "@/config/domov";
+import { karty as domovKarty } from "@/config/domov";
 
-type K = (typeof karty)[number];
+export type K = { nadpis: string; text: string; foto?: string; href?: string };
 
 function Bublina({ k, oneskorenie, className = "" }: { k: K; oneskorenie: number; className?: string }) {
   const obsah = (
@@ -48,7 +48,7 @@ function Bublina({ k, oneskorenie, className = "" }: { k: K; oneskorenie: number
  * nenápadne sa skočí o jednu trojicu späť – vyzerá to ako nekonečný kruh.
  * Počítač: všetky 3 vedľa seba.
  */
-export function Bubliny() {
+export function Bubliny({ karty = domovKarty as K[], id = "praca" }: { karty?: K[]; id?: string } = {}) {
   const ref = useRef<HTMLDivElement>(null);
   const n = karty.length;
 
@@ -91,7 +91,7 @@ export function Bubliny() {
 
   const stred = Math.floor(n / 2);
   return (
-    <section id="praca">
+    <section id={id}>
       <div ref={ref} className="bez-listy -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:hidden">
         {[0, 1, 2].flatMap((sada) =>
           karty.map((k, i) => (
