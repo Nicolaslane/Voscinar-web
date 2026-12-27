@@ -154,7 +154,7 @@ export const kategorie: Kategoria[] = [
           "Vykopeme a vymodelujeme zádržnú (retenčnú) nádrž, polder alebo jazero – so svahmi, nátokom a bezpečnostným prelivom.",
           "Nádrž zadrží dažďovú vodu z pozemku či areálu a postupne ju pustí ďalej, takže chráni pred zaplavením.",
         ],
-        fotky: ["/foto/jazera-1.webp", "/foto/jazera-2.webp"],
+        fotky: ["/foto/nadrze-3.webp", "/foto/nadrze-6.webp", "/foto/nadrze-5.webp", "/foto/nadrze-4.webp", "/foto/nadrze-1.webp", "/foto/nadrze-2.webp", "/foto/jazera-1.webp", "/foto/jazera-2.webp"],
         konfig: { sluzba: "vykop-jamy", hodnoty: { L: 20, W: 12, D: 2, svah: true } },
       },
       {
