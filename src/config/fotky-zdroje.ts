@@ -14,7 +14,6 @@ export const zdrojeFotiek: Record<string, ZdrojFotky> = {
   "/foto/modelacia-1.webp": { autor: "Reinhold Möller Ermell", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Liebherr_bulldozer-20240815-RM-171958.jpg" },
   "/foto/modelacia-2.webp": { autor: "Reinhold Möller Ermell", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Liebherr_bulldozer-20240815-RM-171920.jpg" },
   "/foto/modelacia-3.webp": { autor: "Reinhold Möller Ermell", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Liebherr_bulldozer-20240815-RM-171945.jpg" },
-  "/foto/vykopy-1.webp": { autor: "NPS", licencia: "Voľné dielo (public domain)", licenciaUrl: "", zdroj: "https://commons.wikimedia.org/wiki/File:An_excavator_digging_near_the_parkway._(e005a957-ec7f-4b27-afb2-fb75622aa50d).jpg" },
   "/foto/vykopy-2.webp": { autor: "NCDOTcommunications", licencia: "CC BY 2.0", licenciaUrl: "https://creativecommons.org/licenses/by/2.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Excavator_digging_the_trench.jpg" },
   "/foto/vykopy-3.webp": { autor: "U.S. Fish and Wildlife Service", licencia: "Voľné dielo (public domain)", licenciaUrl: "", zdroj: "https://commons.wikimedia.org/wiki/File:Excavator_performs_earth_digging.jpg" },
 };

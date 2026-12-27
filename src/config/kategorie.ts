@@ -80,12 +80,13 @@ export const kategorie: Kategoria[] = [
     sluzby: [
       {
         slug: "vykop-jamy",
-        nazov: "Výkop jamy",
-        kratko: "Pivnica, bazén, žumpa, jazierko",
+        nazov: "Výkopy pre bazény, podpivničenie a bunkre",
+        kratko: "Stavebné jamy presne podľa projektu",
         popis: [
-          "Vykopeme jamu presne podľa rozmerov – so zvislými alebo šikmými stenami. Zeminu necháme na pozemku alebo ju odvezieme.",
+          "Vykopeme stavebnú jamu pre bazén, pivnicu pod domom alebo bunker presne podľa rozmerov a výšok z projektu – so zvislými alebo šikmými stenami a zarovnaným dnom.",
+          "Pracujeme aj v stiesnených priestoroch pri hotových domoch. Zeminu necháme na pozemku na spätný zásyp alebo ju naložíme a odvezieme.",
         ],
-        fotky: ["/foto/vykopy-1.webp", "/foto/praca-2.webp", "/foto/vykopy-3.webp"],
+        fotky: ["/foto/bazeny-uvod.webp", "/foto/bazeny-1.webp", "/foto/bazeny-4.webp", "/foto/bazeny-6.webp", "/foto/bazeny-5.webp", "/foto/bazeny-2.webp", "/foto/bazeny-7.webp", "/foto/bazeny-8.webp"],
         konfig: { sluzba: "vykop-jamy" },
       },
       {
