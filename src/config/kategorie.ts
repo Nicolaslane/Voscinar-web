@@ -98,6 +98,17 @@ export const kategorie: Kategoria[] = [
         konfig: { sluzba: "vykop-zakladov" },
       },
       {
+        slug: "drenaze-obkopavanie",
+        nazov: "Drenáže a obkopávanie domov pre hydroizolácie",
+        kratko: "Odkopanie základov, drenáž, štrkový obsyp",
+        popis: [
+          "Obkopeme dom okolo základov, aby sa dala urobiť alebo opraviť hydroizolácia a zateplenie sokla. Pracujeme aj minibagrom tesne pri stene, bez poškodenia fasády a izolácie.",
+          "Uložíme drenážne potrubie do štrkového lôžka, obalíme ho geotextíliou, zasypeme štrkom a napojíme na odvod vody. Nakoniec ryhu zasypeme a terén upravíme.",
+        ],
+        fotky: ["/foto/drenaze-uvod.webp", "/foto/drenaze-8.webp", "/foto/drenaze-9.webp", "/foto/drenaze-11.webp", "/foto/drenaze-7.webp", "/foto/drenaze-10.webp", "/foto/drenaze-1.webp", "/foto/drenaze-3.webp", "/foto/drenaze-2.webp", "/foto/drenaze-4.webp", "/foto/drenaze-5.webp"],
+        konfig: { sluzba: "vykop-ryhy", hodnoty: { L: 30, b: 0.8, D: 1.2 } },
+      },
+      {
         slug: "uprava-terenu",
         nazov: "Úprava a modelácia terénu",
         kratko: "Planírovanie, svahovanie, hutnenie",
