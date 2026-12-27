@@ -150,7 +150,7 @@ export const kategorie: Kategoria[] = [
           "Vyčistíme zanesené jarky, priekopy a rigoly od bahna, nánosov a náletových drevín, aby voda znova odtekala.",
           "Obnovíme pôvodný profil a spád, nánosy naložíme a odvezieme.",
         ],
-        fotky: ["/foto/jarky-1.webp", "/foto/jarky-2.webp"],
+        fotky: ["/foto/jarky-vlastne-1.webp", "/foto/jarky-vlastne-3.webp", "/foto/jarky-vlastne-2.webp", "/foto/jarky-vlastne-4.webp"],
       },
       {
         slug: "vodohospodarske-prace",
