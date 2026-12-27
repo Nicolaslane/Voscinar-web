@@ -113,13 +113,13 @@ export const kategorie: Kategoria[] = [
       },
       {
         slug: "uprava-terenu",
-        nazov: "Úprava a modelácia terénu",
+        nazov: "Modelácia a zrovnávanie terénu",
         kratko: "Planírovanie, svahovanie, hutnenie",
         popis: [
-          "Zarovnáme pozemok pod trávnik, dlažbu alebo základovú dosku, vymodelujeme svahy, terasy a spády pre odtok vody.",
-          "Na požiadanie plochu zhutníme a pripravíme na ďalšie práce.",
+          "Zrovnáme pozemok pod dom, trávnik, dlažbu alebo parkovisko a vymodelujeme svahy, terasy a spády pre odtok vody. Výšky kontrolujeme laserom.",
+          "Pracujeme veľkým pásovým bagrom aj šmykom v stiesnených priestoroch. Na požiadanie dovezieme štrk, plochu zhutníme a pripravíme na ďalšie práce.",
         ],
-        fotky: ["/foto/modelacia-1.webp", "/foto/modelacia-2.webp", "/foto/modelacia-3.webp"],
+        fotky: ["/foto/teren-5.webp", "/foto/teren-1.webp", "/foto/teren-4.webp", "/foto/teren-2.webp", "/foto/teren-3.webp", "/foto/teren-6.webp", "/foto/teren-9.webp", "/foto/teren-10.webp", "/foto/teren-11.webp", "/foto/teren-7.webp", "/foto/teren-8.webp"],
         konfig: { sluzba: "uprava-terenu" },
       },
       {

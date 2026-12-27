@@ -9,8 +9,5 @@ export const zdrojeFotiek: Record<string, ZdrojFotky> = {
   "/foto/lprvky-2.webp": { autor: "運動会プロテインパワー", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:L_type_retaining_walls_2023-04_2.jpg" },
   "/foto/vodohosp-1.webp": { autor: "Hovers", licencia: "CC BY 4.0", licenciaUrl: "https://creativecommons.org/licenses/by/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Bagger_auf_Leitdamm_abgesetzt_2001_HBdia00018.jpg" },
   "/foto/vodohosp-2.webp": { autor: "Neznámy autor", licencia: "CC BY 4.0", licenciaUrl: "https://creativecommons.org/licenses/by/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Ausbau_des_Mittellandkanals_bei_Rusbend-Haspe_1960_-_1965_HB14953.jpg" },
-  "/foto/modelacia-1.webp": { autor: "Reinhold Möller Ermell", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Liebherr_bulldozer-20240815-RM-171958.jpg" },
-  "/foto/modelacia-2.webp": { autor: "Reinhold Möller Ermell", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Liebherr_bulldozer-20240815-RM-171920.jpg" },
-  "/foto/modelacia-3.webp": { autor: "Reinhold Möller Ermell", licencia: "CC BY-SA 4.0", licenciaUrl: "https://creativecommons.org/licenses/by-sa/4.0/", zdroj: "https://commons.wikimedia.org/wiki/File:Liebherr_bulldozer-20240815-RM-171945.jpg" },
   "/foto/vykopy-3.webp": { autor: "U.S. Fish and Wildlife Service", licencia: "Voľné dielo (public domain)", licenciaUrl: "", zdroj: "https://commons.wikimedia.org/wiki/File:Excavator_performs_earth_digging.jpg" },
 };
