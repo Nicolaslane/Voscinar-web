@@ -314,36 +314,45 @@ for p, q in ((tc.outputs["Generated"], mp.inputs[0]), (mp.outputs[0], en.inputs[
 l = bpy.data.lights.new("slnko", "SUN"); l.energy = 10.; l.color = (1., .70, .44); l.angle = math.radians(.9); lo = bpy.data.objects.new("slnko", l); S.collection.objects.link(lo); lo.rotation_mode = "QUATERNION"; lo.rotation_quaternion = sb.to_track_quat("Z", "Y")
 c = bpy.data.cameras.new("k"); ko = bpy.data.objects.new("k", c); S.collection.objects.link(ko); S.camera = ko; kp[1] = max(kp[1], float(vyskaH(kp[:1], kp[2:])[0]) + 1.); kb, cb = Vector((kp[0], -kp[2], kp[1])), Vector((kc[0], -kc[2], kc[1])); ko.location = kb; ko.rotation_mode = "QUATERNION"; ko.rotation_quaternion = (cb - kb).to_track_quat("-Z", "Y"); c.sensor_fit = "VERTICAL"; FOV = 38 if RX > RY else 50; c.angle = math.radians(FOV); c.clip_end = 2000; c.clip_start = .05
 json.dump(dict(poz=list(kb), M=[list(r) for r in ko.rotation_quaternion.to_matrix()], fov=FOV, slnko=list(sb), px=float(px), rx=RX, ry=RY), open(f"{VON}/kam.json", "w"))
-R = S.render; R.engine = "CYCLES"; R.resolution_x, R.resolution_y = RX, RY; R.film_transparent = True; R.use_persistent_data = True; y = S.cycles; y.device = "CPU"; y.samples = SPP; y.use_adaptive_sampling = True; y.adaptive_threshold = .02; y.use_denoising = True; y.denoiser = "OPENIMAGEDENOISE"; y.denoising_input_passes = "RGB_ALBEDO_NORMAL"; y.denoising_prefilter = "ACCURATE"; y.max_bounces = 5; y.diffuse_bounces = 2; y.glossy_bounces = 3; y.transmission_bounces = 3; y.transparent_max_bounces = 14; y.caustics_reflective = y.caustics_refractive = False; y.sample_clamp_indirect = 4.; y.pixel_filter_type = "BLACKMAN_HARRIS"; y.use_fast_gi = False
+R = S.render; R.engine = "CYCLES"; R.resolution_x, R.resolution_y = RX, RY; R.film_transparent = True; R.use_persistent_data = True; y = S.cycles; y.device = "CPU"; y.samples = SPP; y.use_adaptive_sampling = True; y.adaptive_threshold = .035; y.use_denoising = True; y.denoiser = "OPENIMAGEDENOISE"; y.denoising_input_passes = "RGB_ALBEDO_NORMAL"; y.denoising_prefilter = "ACCURATE"; y.max_bounces = 3; y.diffuse_bounces = 2; y.glossy_bounces = 3; y.transmission_bounces = 3; y.transparent_max_bounces = 8; y.use_light_tree = False; y.caustics_reflective = y.caustics_refractive = False; y.sample_clamp_indirect = 4.; y.pixel_filter_type = "BLACKMAN_HARRIS"; y.use_fast_gi = False
 R.threads_mode = "FIXED"; R.threads = int(os.environ.get("JADRA", 4)); V_ = S.view_layers[0]; V_.use_pass_z = True; R.image_settings.media_type = "MULTI_LAYER_IMAGE" if hasattr(R.image_settings, "media_type") else R.image_settings.file_format; R.image_settings.file_format = "OPEN_EXR_MULTILAYER"; R.image_settings.color_depth = "16"; R.image_settings.exr_codec = "DWAA"
 def snimka(k): [f(k) for _, f in hybe]; [setattr(s, "default_value", k / J["nast"]["fps"] * v) for s, v in VODA_CAS]
 def rend(meno, sem): y.seed = sem; R.filepath = f"{VON}/{meno}"; t = time.time(); bpy.ops.render.render(write_still=True); log(meno, round(time.time() - t, 1), "s")
 druh, *cis = CO.split(":")
 if druh == "test": snimka(int(cis[0])); rend(f"test{cis[0]}.exr", 1)
-def _ao(n): [setattr(q, "samples", n) for m in (KOV, SPINA) for q in m.node_tree.nodes if q.type == "AMBIENT_OCCLUSION"]
-SKUS = [("zaklad", lambda: 0), ("znova", lambda: 0), ("ao1", lambda: _ao(1)), ("bez light tree", lambda: setattr(y, "use_light_tree", False)), ("odrazy 3", lambda: (setattr(y, "max_bounces", 3), setattr(y, "transparent_max_bounces", 8))), ("prah .05", lambda: setattr(y, "adaptive_threshold", .05)), ("fast gi", lambda: (setattr(y, "use_fast_gi", True), setattr(y, "ao_bounces_render", 1)))]
 stroje_ = [q for q, _ in hybe if not q.name.startswith("zaplata")]
 if druh == "film" and not os.path.exists(f"{VON}/plan.exr"): # pozadie bez pohyblivých častí, vo vysokej kvalite
-    skryte = [q.hide_render for q in stroje_]; snimka(0); [setattr(q, "hide_render", True) for q in stroje_]; y.samples = SPP * 4; y.adaptive_threshold = .008; rend("cast.exr", 7); os.replace(f"{VON}/cast.exr", f"{VON}/plan.exr"); y.samples = SPP; y.adaptive_threshold = .02; [setattr(q, "hide_render", h) for q, h in zip(stroje_, skryte)]
+    skryte = [q.hide_render for q in stroje_]; snimka(0); [setattr(q, "hide_render", True) for q in stroje_]; y.samples = SPP * 5; y.adaptive_threshold = .008; rend("cast.exr", 7); os.replace(f"{VON}/cast.exr", f"{VON}/plan.exr"); y.samples = SPP; y.adaptive_threshold = .035; [setattr(q, "hide_render", h) for q, h in zip(stroje_, skryte)]
 if druh == "film":
     a, b, k = map(int, cis[:3]); Mi = ko.matrix_basis.inverted(); ty = math.tan(math.radians(FOV / 2)); tx = ty * RX / RY
     def vyrez(): # časť obrazu, v ktorej sa niečo hýbe (vrátane tieňov)
-        hr = []
+        B_ = []
+        def okno(b_):
+            b_ = np.array(b_)
+            if len(b_): lo, hi = np.clip(b_.min(0) * .5 + .49, 0, 1), np.clip(b_.max(0) * .5 + .51, 0, 1); B_.append((*lo, *hi)) if (hi - lo > .004).all() else None
         for q in stroje_:
             if q.hide_render: continue
-            C_ = np.array([list(q.matrix_basis @ Vector(c)) for c in q.bound_box]); zz_ = max(float(vyskaH(np.array([C_[:, 0].mean()], f4), np.array([-C_[:, 1].mean()], f4))[0]), -6.2); lo, hi = C_.min(0), C_.max(0)
+            hr = []; C_ = np.array([list(q.matrix_basis @ Vector(c)) for c in q.bound_box]); zz_ = max(float(vyskaH(np.array([C_[:, 0].mean()], f4), np.array([-C_[:, 1].mean()], f4))[0]), -6.2)
             for c in np.concatenate([C_] + [C_ - np.array(sb)[None] * (np.maximum(C_[:, 2:] - zz_, 0) / sb.z) * u for u in (.5, 1.)]):
                 v = Mi @ Vector(c)
                 if v.z < -.5: hr.append((v.x / -v.z / tx, v.y / -v.z / ty))
+            okno(hr)
         for q in zap: # čerstvo odkopané miesta
             d = np.abs(q["f"][min(t + 6, N_F - 1)] - q["f"][0]) > .01
             if d.any():
-                j, i = d.nonzero()
+                hr = []; j, i = d.nonzero()
                 for c in ((q["X"][i.min()], q["Z"][j.min()]), (q["X"][i.max()], q["Z"][j.min()]), (q["X"][i.min()], q["Z"][j.max()]), (q["X"][i.max()], q["Z"][j.max()])): v = Mi @ Vector((c[0], -c[1], 0.)); hr.append((v.x / -v.z / tx, v.y / -v.z / ty))
-        hr = np.array(hr); return np.clip(hr.min(0) * .5 + .5 - .015, 0, 1), np.clip(hr.max(0) * .5 + .5 + .015, 0, 1)
+                okno(hr)
+        # prekrývajúce sa časti patria k sebe; najviac dva samostatné výrezy, a len ak sa to oplatí
+        sp = lambda a_, b_: (min(a_[0], b_[0]), min(a_[1], b_[1]), max(a_[2], b_[2]), max(a_[3], b_[3])); pl_ = lambda a_: (a_[2] - a_[0]) * (a_[3] - a_[1])
+        while len(B_) > 1:
+            c_, i, j = min((pl_(sp(B_[i], B_[j])) - pl_(B_[i]) - pl_(B_[j]), i, j) for i in range(len(B_)) for j in range(i))
+            if len(B_) <= 2 and c_ > .1: break
+            n_ = sp(B_[i], B_[j]); B_ = [q for u, q in enumerate(B_) if u not in (i, j)] + [n_]
+        return B_
     R.use_border = True; R.use_crop_to_border = False
     for t in range(a, b, k):
         if os.path.exists(f"{VON}/f{t:03d}.exr"): continue
-        snimka(t); lo, hi = vyrez(); R.border_min_x, R.border_min_y, R.border_max_x, R.border_max_y = lo[0], lo[1], hi[0], hi[1]; log("výrez", lo.round(2), hi.round(2), round(float(np.prod(hi - lo)), 2))
-        for m_, f_ in (SKUS if len(cis) > 3 else [("", lambda: 0)]): f_(); rend("cast.exr", 100 + t); log(m_)
-        os.replace(f"{VON}/cast.exr", f"{VON}/f{t:03d}.exr")
+        snimka(t); v_ = vyrez(); log("výrezy", [[round(float(u), 2) for u in q] for q in v_], round(float(sum((q[2] - q[0]) * (q[3] - q[1]) for q in v_)), 2))
+        for i in range(len(v_) - 1, -1, -1): # druhý výrez sa uloží prvý, f000.exr značí hotovú snímku
+            R.border_min_x, R.border_min_y, R.border_max_x, R.border_max_y = v_[i]; rend("cast.exr", 100 + t); os.replace(f"{VON}/cast.exr", f"{VON}/{'fg'[i]}{t:03d}.exr")

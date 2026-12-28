@@ -16,7 +16,7 @@ for k in range(6): s = sum(gaussian_filter(q[k], r) / gaussian_filter(q[k], r).s
 cast = []; zr = J["prachy"]
 def krok_prach(k):
     for x, y, z, sila, roz, kam in zr[min(k, len(zr) - 1)]:
-        if R.random() < min(.9, sila * .75): cast.append(dict(p=np.array([x + (R.random() - .5) * 2 * roz, -(z + (R.random() - .5) * 2 * roz), y + R.random() * .3]), v=np.array([(R.random() - .25) * .7, (R.random() - .4) * .5, .18 + R.random() * .35]), r=.35 + roz * .55 * R.random(), t=0., T=2.2 + R.random() * 2.4, s=sila * .24, k=int(R.integers(6)), o=int(R.integers(4))))
+        if R.random() < min(.9, sila * .75): cast.append(dict(p=np.array([x + (R.random() - .5) * 2 * roz, -(z + (R.random() - .5) * 2 * roz), y + R.random() * .3]), v=np.array([(R.random() - .25) * .7, (R.random() - .4) * .5, .18 + R.random() * .35]), r=.35 + roz * .55 * R.random(), t=0., T=2.2 + R.random() * 2.4, s=sila * .5, k=int(R.integers(6)), o=int(R.integers(4))))
     for c in cast: c["t"] += 1 / FPS; c["p"] += c["v"] / FPS; c["v"][2] *= .985; c["r"] += .42 / FPS
     cast[:] = [c for c in cast if c["t"] < c["T"]]
 def prach(z):
@@ -36,8 +36,11 @@ for k in range(-40, 0): krok_prach(-k % 40)
 pred = -1; ts = os.environ.get("NAHLAD"); lum = lambda c: np.log(c[..., :3].mean(-1) + .02)
 for n in sn:
     for k in range(pred + 1, n + 1): krok_prach(k)
-    pred = n; a, z = nacitaj(f"{D}/f{n:03d}.exr"); prazd = (a[..., 3] <= 0) & (z > 1e9) & (pz < 1e9); r0 = np.zeros((H, W), bool); j, i = np.nonzero(a[..., 3] > .5)
-    r0[j.min():j.max() + 1, i.min():i.max() + 1] = True; r0 &= ~prazd; a = np.where(r0[..., None], a, pl); z = np.where(r0, z, pz) # prázdny okraj výrezu
+    pred = n; a, z, r0 = pl.copy(), pz.copy(), np.zeros((H, W), bool)
+    for d in "gf":
+        if not os.path.exists(f"{D}/{d}{n:03d}.exr"): continue
+        a_, z_ = nacitaj(f"{D}/{d}{n:03d}.exr"); r = np.zeros((H, W), bool); j, i = np.nonzero(a_[..., 3] > .5); r[j.min():j.max() + 1, i.min():i.max() + 1] = True
+        r &= ~((a_[..., 3] <= 0) & (z_ > 1e9) & (pz < 1e9)); a[r] = a_[r]; z[r] = z_[r]; r0 |= r # prázdny okraj výrezu patrí pozadiu
     # zmena oproti pozadiu: farba, hĺbka alebo priehľadnosť
     dz = np.abs(np.minimum(z, 500) - np.minimum(pz, 500)) > np.maximum(.03, pz * .004); dc = gaussian_filter(np.abs(lum(a) - lum(pl)), 1.6); m = np.maximum(maximum_filter(dz.astype(f4), 5), np.clip((dc - .045) / .06, 0, 1)); m = gaussian_filter(maximum_filter(m, 5), 1.6); kr = np.zeros((H, W), f4); kr[r0] = 1; ok = np.minimum(1, gaussian_filter(kr, 3) * 2 - 1).clip(0, 1) if not r0.all() else kr
     m = (m * np.maximum(ok, dz * kr))[..., None]; c = pl * (1 - m) + a * m; zz = np.where(m[..., 0] > .5, z, pz); o = P(c, zz, prach=prach(zz), posun=-n / FPS * .00012)
