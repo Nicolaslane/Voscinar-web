@@ -4,17 +4,21 @@ import { video } from "@/config/domov";
 import { Bubliny } from "@/components/bubliny";
 import { VideoBublina } from "@/components/video-bublina";
 import { firma } from "@/config/firma";
+import { Film } from "@/components/film/film";
 
 export default function Domov() {
   return (
-    <main id="domov" className="cierna relative min-h-dvh overflow-x-clip pb-24">
+    <main id="domov" className="cierna relative min-h-dvh overflow-x-clip">
       <Pozadie />
 
       <MenuSklo />
 
-      <div className="relative mx-auto max-w-6xl px-4 pt-[1.35rem] sm:px-6 sm:pt-[1.85rem]">
+      <Film nazov={firma.nazov} ciel="#sluzby" />
+
+      {/* výber služieb pod filmom */}
+      <div id="sluzby" className="film-stop relative mx-auto min-h-lvh max-w-6xl px-4 pb-10 pt-[1.35rem] sm:px-6 sm:pt-[1.85rem]">
         <header className="vynor mb-8 text-center sm:mb-10">
-          <h1 className="text-[clamp(1.25rem,2.4vw,1.6rem)] font-semibold tracking-[-0.02em] text-white/85">{firma.nazov}</h1>
+          <h2 className="text-[clamp(1.25rem,2.4vw,1.6rem)] font-semibold tracking-[-0.02em] text-white/85">Naše služby</h2>
         </header>
 
         {/* 3 zvislé bubliny */}
