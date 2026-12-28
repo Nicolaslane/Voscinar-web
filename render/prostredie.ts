@@ -3,31 +3,18 @@ import { clamp, hladko, mix, nahoda } from "./stroje";
 
 /** smer k slnku – nízko nad obzorom */
 export const SLNKO = new THREE.Vector3(-0.52, 0.235, -0.82).normalize();
-export const HMLA = new THREE.Color("#b08a6c");
+export const HMLA = new THREE.Color("#b9a48f");
 
 // ---------- obloha ----------
-export function obloha() {
+/** Skutočná fotografia oblohy (180° so slnkom v strede, za chrbtom zrkadlovo). Pri obzore mierne dvihnutá, aby slnko svietilo nad lesom. */
+export function obloha(foto: THREE.Texture) {
+  foto.wrapS = THREE.MirroredRepeatWrapping; foto.wrapT = THREE.ClampToEdgeWrapping;
   const m = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
-    uniforms: { s: { value: SLNKO }, t: { value: 0 } },
+    side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false, toneMapped: false, uniforms: { f: { value: foto }, s: { value: SLNKO }, t: { value: 0 } },
     vertexShader: `varying vec3 v; void main(){ v = position; vec4 p = projectionMatrix * vec4(mat3(modelViewMatrix) * position, 1.); gl_Position = p.xyww; }`,
-    fragmentShader: `varying vec3 v; uniform vec3 s; uniform float t;
-      float h(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
-      float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
-      float fbm(vec2 p){ float a=.5,r=0.; for(int i=0;i<5;i++){ r+=a*n(p); p=p*2.03+17.1; a*=.5; } return r; }
-      // kopovité oblaky: hustota z pokriveného šumu, osvetlenie z rozdielu hustoty smerom k slnku
-      float hu(vec2 q){ vec2 w=vec2(fbm(q*.7+3.1),fbm(q*.7+8.7)); float k=fbm(q*1.05+w*1.3); return k+.16*fbm(q*4.3+w)-.08; }
-      void main(){ vec3 d=normalize(v); float y=max(d.y,0.), c=max(dot(d,s),0.);
-        vec3 obzor=mix(vec3(.56,.40,.32),vec3(1.25,.50,.15),pow(c,3.)), stred=mix(vec3(.20,.31,.49),vec3(.72,.38,.22),pow(c,4.)), vrch=vec3(.04,.115,.29);
-        vec3 f=mix(obzor,stred,smoothstep(0.,.22,y)); f=mix(f,vrch,smoothstep(.10,.70,y));
-        if(d.y>0.){ vec2 q=d.xz/(d.y+.13)*.62+vec2(t*.006,t*.002); vec2 l=normalize(s.xz)*.17; float a=hu(q), b=hu(q+l), b2=hu(q+l*2.4);
-          float m=smoothstep(.47,.59,a), tien=clamp((b-.42)*3.4+(b2-.44)*2.2,0.,1.); float tenke=1.-smoothstep(.46,.72,a);
-          vec3 sv=mix(vec3(1.10,.80,.60),vec3(1.9,1.05,.52),pow(c,4.)), tm=mix(vec3(.115,.125,.175),vec3(.27,.17,.15),pow(c,2.));
-          vec3 mr=mix(sv,tm,tien*.92)+sv*tenke*pow(c,6.)*.8; mr=mix(mr,obzor,smoothstep(.16,.02,y)*.65); f=mix(f,mr,m*smoothstep(.015,.10,y)*.96);
-          float cir=smoothstep(.45,.8,fbm(q*vec2(.8,3.2)+20.)); f+=vec3(.30,.19,.13)*cir*(1.-m)*smoothstep(.1,.4,y)*(.35+c); f+=vec3(1.,.55,.22)*(pow(c,16.)*.38+pow(c,110.)*.9)*(1.-m*.45); f+=vec3(22.,14.,6.)*smoothstep(.99972,.9999,dot(d,s))*(1.-m*.85); }
-        if(d.y<0.) f=mix(f*.7,vec3(.17,.115,.075),smoothstep(0.,-.05,d.y));
-        gl_FragColor=vec4(f,1.);
-        #include <tonemapping_fragment>
+    fragmentShader: `varying vec3 v; uniform sampler2D f; uniform vec3 s; uniform float t;
+      void main(){ vec3 d=normalize(v); vec2 h=normalize(s.xz); float az=atan(dot(d.xz,vec2(-h.y,h.x)),dot(d.xz,h)), v0=degrees(asin(clamp(d.y,-1.,1.))), e=max(v0-4.5*(1.-exp(-v0/9.)),.25)/60.;
+        vec2 q=vec2(.5+(az+t*.0006)/3.14159265,min(e,.998)); vec3 c=texture2D(f,q).rgb; float g=pow(max(dot(d,s),0.),14.); c=c*mix(vec3(1.05,1.02,1.0),vec3(1.12,1.0,.86),g)+vec3(.16,.08,.015)*g; gl_FragColor=vec4(c,1.);
         #include <colorspace_fragment>
       }`,
   });
@@ -51,9 +38,11 @@ export function obzor(les: THREE.Texture) {
   };
   g.add(pas(900, 66, "#8f7f78", 0, 5), pas(680, 40, "#6d6a50", 1.2, 8), pas(520, 20, "#515632", 1.4, 12));
   // pás lesa: dve vrstvy skutočných korún, zadná v opare
-  for (const [R, v, o, farba] of [[400, 27, 0, "#b9a48c"], [300, 21, 1.7, "#a8a07c"]] as const) {
+  for (const [R, v, o, opar] of [[400, 27, 0, 0.42], [300, 21, 1.7, 0.2]] as const) {
     const t = les.clone(); t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(Math.round((R * 6.28) / (v * 10.7)), 1); t.needsUpdate = true;
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, v, 64, 1, true), new THREE.MeshBasicMaterial({ map: t, color: farba, side: THREE.BackSide, alphaTest: 0.35, alphaToCoverage: true, fog: false })); m.position.y = v / 2 - 2.5; m.rotation.y = o; m.frustumCulled = false; g.add(m);
+    const lm = new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, alphaTest: 0.35, alphaToCoverage: true, fog: false }); lm.color.setRGB(2.1, 1.85, 1.35); lm.customProgramCacheKey = () => "les" + opar;
+    lm.onBeforeCompile = (s) => { s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", `outgoingLight=mix(outgoingLight,vec3(${HMLA.r.toFixed(3)},${HMLA.g.toFixed(3)},${HMLA.b.toFixed(3)}),${opar.toFixed(2)});\n#include <opaque_fragment>`); };
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, v, 64, 1, true), lm); m.position.y = v / 2 - 2.5; m.rotation.y = o; m.frustumCulled = false; g.add(m);
     const z = new THREE.Mesh(new THREE.CylinderGeometry(R + 1, R + 1, 30, 48, 1, true), new THREE.MeshBasicMaterial({ color: "#4a4d2c", side: THREE.BackSide, fog: false })); z.position.y = -14; z.frustumCulled = false; g.add(z);
   }
   // vežové žeriavy
@@ -70,19 +59,19 @@ export function obzor(les: THREE.Texture) {
 }
 
 // ---------- materiály ----------
-export type Zem = { hlina: THREE.Texture; strk: THREE.Texture; hlinaN: THREE.Texture; strkN: THREE.Texture };
+export type Zem = { hlina: THREE.Texture; mokra: THREE.Texture; mokraN: THREE.Texture; strk: THREE.Texture; hlinaN: THREE.Texture; strkN: THREE.Texture };
 /** Zem nanášaná z troch strán podľa svetovej polohy. Dve pootočené vrstvy v rôznej mierke sa striedajú podľa nepravidelných škvŕn, takže sa vzor nikde neopakuje.
  *  aStrk: 0 hlina, 1 štrk; zelená prevaha vo farbe vrcholu = tráva. */
 export function zemny(z: Zem, volba: { strk?: number; miestne?: boolean; svetlost?: number } = {}) {
   const m = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, envMapIntensity: 0.8 });
   const pevne = volba.strk;
   m.onBeforeCompile = (s) => {
-    s.uniforms.tH = { value: z.hlina }; s.uniforms.tS = { value: z.strk }; s.uniforms.nH = { value: z.hlinaN }; s.uniforms.nS = { value: z.strkN };
+    s.uniforms.tH = { value: z.hlina }; s.uniforms.tM = { value: z.mokra }; s.uniforms.nM = { value: z.mokraN }; s.uniforms.tS = { value: z.strk }; s.uniforms.nH = { value: z.hlinaN }; s.uniforms.nS = { value: z.strkN };
     s.vertexShader = s.vertexShader
       .replace("#include <common>", `#include <common>\nvarying vec3 vW; varying vec3 vWN; varying float vS; varying vec3 vF; ${pevne === undefined ? "attribute float aStrk; attribute vec3 aFarba;" : ""}`)
       .replace("#include <begin_vertex>", `#include <begin_vertex>\n vec4 wp = modelMatrix * vec4(position,1.); vW = ${volba.miestne ? "position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz))" : "wp.xyz"}; vWN = ${volba.miestne ? "normal" : "normalize(mat3(modelMatrix)*normal)"}; vS = ${pevne === undefined ? "aStrk" : pevne.toFixed(2)}; vF = ${pevne === undefined ? "aFarba" : "vec3(1.)"};`);
     s.fragmentShader = s.fragmentShader
-      .replace("#include <common>", `#include <common>\nvarying vec3 vW; varying vec3 vWN; varying float vS; varying vec3 vF; uniform sampler2D tH; uniform sampler2D tS; uniform sampler2D nH; uniform sampler2D nS; vec3 gN; float gM;
+      .replace("#include <common>", `#include <common>\nvarying vec3 vW; varying vec3 vWN; varying float vS; varying vec3 vF; uniform sampler2D tH; uniform sampler2D tM; uniform sampler2D nM; uniform sampler2D tS; uniform sampler2D nH; uniform sampler2D nS; vec3 gN; float gM;
         vec3 tri(sampler2D t, vec3 p, vec3 w){ return texture2D(t,p.zy).rgb*w.x + texture2D(t,p.xz).rgb*w.y + texture2D(t,p.xy).rgb*w.z; }
         // sklon povrchu vo svete z normálovej mapy; b = výška
         vec4 trn(sampler2D t, vec3 p, vec3 w){ vec3 a=texture2D(t,p.zy).rgb, b=texture2D(t,p.xz).rgb, c=texture2D(t,p.xy).rgb; a.xy=a.xy*2.-1.; b.xy=b.xy*2.-1.; c.xy=c.xy*2.-1.; return vec4(vec3(0.,a.y,a.x)*w.x+vec3(b.x,0.,b.y)*w.y+vec3(c.x,c.y,0.)*w.z, a.z*w.x+b.z*w.y+c.z*w.z); }
@@ -91,17 +80,17 @@ export function zemny(z: Zem, volba: { strk?: number; miestne?: boolean; svetlos
       .replace("#include <map_fragment>", `vec3 w3=pow(abs(vWN),vec3(5.)); w3/=(w3.x+w3.y+w3.z); vec2 mp=vW.xz+vW.y*.7;
         float s1=shu(mp*.31)*.6+shu(mp*.83+7.)*.4, s2=shu(mp*.075+3.)*.65+shu(mp*.21+11.)*.35, s3=shu(mp*1.9+5.);
         const mat3 R=mat3(.80,.0,.60, .0,1.,.0, -.60,.0,.80); vec3 pA=vW*.36, pB=(R*vW)*.235+.37; vec3 wB=w3; float dl=length(vViewPosition);
-        vec4 nA=trn(nH,pA,w3), nB=trn(nH,pB,w3); nB.xyz=nB.xyz*R; float ab=smoothstep(.36,.64,s1+(nB.w-nA.w)*.35); vec3 hA=tri(tH,pA,w3), hB=tri(tH,pB,w3); vec3 hl=mix(hA,hB,ab); vec4 nh=mix(nA,nB,ab);
-        hl*=mix(vec3(.60,.57,.56),vec3(1.28,1.20,1.08),smoothstep(.22,.78,s2)); hl=mix(hl,hl*vec3(.62,.60,.62),smoothstep(.62,.80,s2*.6+s3*.18+s1*.3)); hl=mix(vec3(dot(hl,vec3(.35,.45,.2))),hl,.86)*vec3(1.08,1.02,.86);
-        vec3 st=tri(tS,vW*.62,w3); vec4 ns=trn(nS,vW*.62,w3); st=mix(st,vec3(.50,.43,.35),.28)*vec3(1.05,1.,.90); st*=.82+.36*s2;
+        vec4 nA=trn(nH,pA,w3), nB=trn(nM,pB,w3); nB.xyz=nB.xyz*R; float ab=smoothstep(.44,.68,s1*.75+s2*.25+(nB.w-nA.w)*.3); vec3 hA=tri(tH,pA,w3), hB=tri(tM,pB,w3); vec3 hl=mix(hA,hB,ab); vec4 nh=mix(nA,nB,ab);
+        hl*=mix(vec3(.74,.72,.71),vec3(1.20,1.17,1.12),smoothstep(.22,.78,s2)); hl=mix(hl,hl*vec3(.62,.60,.62),smoothstep(.62,.80,s2*.6+s3*.18+s1*.3)); 
+        vec3 st=tri(tS,vW*.62,w3); vec4 ns=trn(nS,vW*.62,w3);  st*=.82+.36*s2;
         float hr=smoothstep(.40,.60,vS+(s1-.5)*.35*step(.02,vS)+(s3>.0?(ns.w-nh.w)*.35:0.)+smoothstep(.72,.84,s1*.55+s2*.5)*.5*smoothstep(.75,.95,w3.y)${pevne === 0 ? "*0." : ""}); vec3 zf=mix(hl*${(volba.svetlost ?? 1).toFixed(2)},st,hr)*vF; gN=mix(nh.xyz,ns.xyz,hr);
-        float tr=smoothstep(.13,.32,vF.g-vF.b+(s1-.5)*.35+(s3-.5)*.12); vec3 tf=mix(vec3(.045,.075,.016),vec3(.20,.215,.055),clamp(shu(mp*3.3)*.45+shu(mp*.33)*.6+(shu(mp*14.)-.5)*.5,0.,1.)); zf=mix(zf,tf,tr*step(.09,vF.g-vF.b)); gN*=mix(1.,.45,tr); gM=smoothstep(.62,.80,s2*.6+s3*.18+s1*.3)*(1.-hr)*(1.-tr); diffuseColor.rgb=zf;`)
+        float tr=smoothstep(.13,.32,vF.g-vF.b+(s1-.5)*.35+(s3-.5)*.12); vec3 tf=mix(vec3(.060,.070,.012),vec3(.235,.205,.045),clamp(shu(mp*3.3)*.45+shu(mp*.33)*.6+(shu(mp*14.)-.5)*.5,0.,1.)); zf=mix(zf,tf,tr*step(.09,vF.g-vF.b)); gN*=mix(1.,.45,tr); gM=smoothstep(.62,.80,s2*.6+s3*.18+s1*.3)*(1.-hr)*(1.-tr); diffuseColor.rgb=zf;`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(1.,.72,gM);")
       .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
         { float sila=.85*(1.-smoothstep(25.,110.,length(vViewPosition))*.8); ${volba.miestne ? "normal=normalize(normal+normalMatrix*gN*sila);" : "normal=normalize(normal+(viewMatrix*vec4(gN*sila,0.)).xyz);"} }`);
     if (volba.miestne) s.fragmentShader = s.fragmentShader.replace("#include <common>", "uniform mat3 normalMatrix;\n#include <common>");
   };
-  m.customProgramCacheKey = () => `zem2${pevne}${volba.miestne}${volba.svetlost}`;
+  m.customProgramCacheKey = () => `zem4${pevne}${volba.miestne}${volba.svetlost}`;
   return m;
 }
 
@@ -114,7 +103,7 @@ function karta(i: number) {
 }
 export type Miesto = (x: number, z: number, y: number) => boolean;
 export function zelen(t: THREE.Texture, zem: Vyska, o: { seed: number; stromy: Miesto; trava: Miesto; x: [number, number]; hustota: number }) {
-  const r = nahoda(o.seed), g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide, color: "#d8c49a" }), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), F = new THREE.Color();
+  const r = nahoda(o.seed), g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ map: t, alphaTest: 0.42, alphaToCoverage: true, side: THREE.DoubleSide }), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(), F = new THREE.Color(); mat.color.setRGB(1.75, 1.55, 1.15);
   const L: { m: THREE.Matrix4; f: THREE.Color }[][] = Array.from({ length: 8 }, () => []);
   const daj = (i: number, x: number, z: number, s: number, v: number, sv: number) => { E.set(0, (r() - 0.5) * 0.7, 0); L[i].push({ m: M.compose(P.set(x, zem(x, z) - s * v * 0.03, z), Q.setFromEuler(E), S.set(s * (r() < 0.5 ? -1 : 1), s * v, 1)).clone(), f: F.setScalar(sv).clone() }); };
   const kde = (n: number, z0: number, z1: number, f: Miesto, c: (x: number, z: number) => void) => { for (let k = 0; k < n; k++) { const x = mix(o.x[0], o.x[1], r()), z = mix(z0, z1, r()); if (f(x, z, zem(x, z))) c(x, z); } };
@@ -144,7 +133,7 @@ function sum(x: number, z: number, m: number) {
   const v = (a: number, b: number) => MR[((((a % P) + P) % P) % 80) + (((b % 256) + 256) % 256) * 80];
   return mix(mix(v(i, j), v(i + 1, j), f), mix(v(i, j + 1), v(i + 1, j + 1), f), g) - 0.5;
 }
-export const hrbole = (x: number, z: number) => sum(x, z, 0.1) * 0.55 + sum(x, z, 0.4) * 0.2 + sum(x + 3 * sum(x, z, 0.2), z, 1) * 0.13 + sum(x, z, 2) * 0.075;
+export const hrbole = (x: number, z: number) => sum(x, z, 0.1) * 0.42 + sum(x, z, 0.4) * 0.12 + sum(x + 3 * sum(x, z, 0.2), z, 1) * 0.07 + sum(x, z, 2) * 0.04;
 
 export type Vyska = (x: number, z: number) => number;
 export type Povrch = (x: number, z: number, y: number, strmo: number) => { strk?: number; farba?: [number, number, number] };
@@ -167,7 +156,7 @@ export function teren(o: { x0: number; x1: number; jadro: [number, number, numbe
   const N = g.attributes.normal;
   for (let k = 0; k < n * m; k++) { const s = o.povrch(p[k * 3], p[k * 3 + 2], p[k * 3 + 1], 1 - N.getY(k)); st[k] = s.strk ?? 0; fa.set(s.farba ?? [1, 1, 1], k * 3); }
   g.setAttribute("aStrk", new THREE.BufferAttribute(st, 1)); g.setAttribute("aFarba", new THREE.BufferAttribute(fa, 3));
-  const me = new THREE.Mesh(g, mat); me.receiveShadow = true; me.castShadow = true; return me;
+  const me = new THREE.Mesh(g, mat); me.userData.teren = o; me.receiveShadow = true; me.castShadow = true; return me;
 }
 
 /** lúka okolo záberu až po obzor – zakryje koniec terénu, keď susedné zábery nie sú vidno */

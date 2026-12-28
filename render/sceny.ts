@@ -28,7 +28,7 @@ class Zaplata {
     for (let j = 0; j < k - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i; ix.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
     this.h0 = this.h.slice(); this.f0 = f.slice();
     const g = new THREE.BufferGeometry(); g.setAttribute("position", new THREE.BufferAttribute(p, 3)); g.setAttribute("aStrk", new THREE.BufferAttribute(s, 1)); g.setAttribute("aFarba", new THREE.BufferAttribute(f, 3)); g.setIndex(ix); g.computeVertexNormals();
-    this.m = new THREE.Mesh(g, mat); this.m.receiveShadow = true; this.m.castShadow = true; this.m.frustumCulled = false;
+    this.m = new THREE.Mesh(g, mat); this.m.userData.zaplata = { X, Z, h: this.h, povrch }; this.m.receiveShadow = true; this.m.castShadow = true; this.m.frustumCulled = false;
   }
   private kazdy(x: number, z: number, r: number, f: (q: number, dx: number, dz: number) => void) {
     const n = this.X.length;
@@ -56,7 +56,7 @@ class Kopanie {
   private k = new Map<number, Kluc[]>(); f = 0; i = 0;
   constructor(private b: Bager, private zoznam: (i: number) => Kop, private T: number, private kamen = false) {}
   private kluce(i: number) {
-    let v = this.k.get(i); if (v) return v; const b = this.b, z = this.zoznam(i), d = this.zoznam(i + 1), tah = z.tah ?? 1.9;
+    let v = this.k.get(i); if (v) return v; const b = this.b, z = this.zoznam(i), d = z, tah = z.tah ?? 1.9;
     const s = (q: Kop, dy: number, n: number, dr: number) => { const p = b.zoSpicky(q.kde[0], q.kde[1] + dy, q.kde[2], n); p.r += dr; return p; };
     const nad = b.zBodu(...z.kam, 0.42), sype = { ...b.zBodu(...z.kam, -1.45), r: nad.r };
     v = [{ t: 0, poza: s(z, 1.3, -0.75, 0.5) }, { t: 0.1, poza: s(z, 0.35, -0.7, 0.35) }, { t: 0.2, poza: s(z, 0, -0.35, -tah * 0.45), plna: 0.35 }, { t: 0.31, poza: s(z, 0.25, 0.35, -tah), plna: 1 }, { t: 0.43, poza: { ...s(z, 2.6, 0.45, -tah), y: Math.max(nad.y - 0.4, s(z, 2.2, 0.45, -tah).y) }, plna: 1 },
@@ -64,7 +64,7 @@ class Kopanie {
     this.k.set(i, v); if (this.k.size > 4) this.k.delete([...this.k.keys()].find((q) => q !== i)!); return v;
   }
   krok(t: number, dt: number, prach: Prach, gx: number) {
-    this.i = Math.floor(t / this.T); this.f = (t / this.T) % 1; const p = vzorka(this.kluce(this.i), this.f), b = this.b, f = this.f;
+    this.i = Math.floor(t / this.T); this.f = (t / this.T) % 1; const p = vzorka(this.kluce(0), this.f), b = this.b, f = this.f;
     b.nastav(p); b.napln(p.plna); b.blikaj(t); b.updateMatrixWorld(true); b.spicka.getWorldPosition(V);
     if (f > 0.13 && f < 0.32) prach.zo({ x: V.x, y: V.y + 0.1, z: V.z, sila: 0.35, rozptyl: 0.6, kamen: true }, dt);
     if (f > 0.63 && f < 0.75) { b.lyz.getWorldPosition(V); prach.zo({ x: V.x, y: V.y - 0.9, z: V.z, sila: this.kamen ? 0.9 : 0.7, rozptyl: 0.55, kamen: true }, dt); }
@@ -86,7 +86,7 @@ const vzdy: Miesto = () => true;
 function jazdaBagrov(m: Materialy): Scena {
   const g = new THREE.Group(), KO = 40, drahy = [-1.125, 1.125].map((d) => -2.6 + d).concat([-1.13, 1.13].map((d) => 2.7 + d));
   const kopy = (x: number, z: number) => { const a = (x / KO) * Math.PI * 2; return z > -13 ? 0 : krok(-13, -22, z) * (1.5 + 1.5 * Math.sin(a + z * 0.05) + 0.9 * Math.sin(a * 3 + 1.3)) * (0.6 + 0.4 * Math.cos(z * 0.13)); };
-  const h: Vyska = (x, z) => { let y = hrbole(x, z) * mix(1.05, 0.5, krok(7, 4, Math.abs(z))) + kopy(x, z); for (const d of drahy) { const k = Math.abs(z - d); if (k < 0.7) y -= 0.11 * krok(0.7, 0.4, k); else if (k < 1.1) y += 0.05 * Math.sin(((k - 0.7) / 0.4) * Math.PI); } return y; };
+  const h: Vyska = (x, z) => { let y = hrbole(x, z) * mix(1.05, 0.5, krok(7, 4, Math.abs(z))) + kopy(x, z); for (const d of drahy) { const k = Math.abs(z - d); if (k < 0.7) y -= 0.035 * krok(0.7, 0.4, k); else if (k < 1.1) y += 0.012 * Math.sin(((k - 0.7) / 0.4) * Math.PI); } return y; };
   g.add(teren({ x0: -170, x1: 46, jadro: [-48, 22, -8, 14], h, povrch: (x, z, y, s) => { const o = bezna(x, z, y, s), k = drahy.some((d) => Math.abs(z - d) < 0.5) ? 0.66 : 1; return { farba: o.farba!.map((q) => q * k) as B3 }; }, jemne: 0.4 }, m.teren));
   const a = new Bager(m), b = new Bager(m, { kolesovy: true }); a.position.z = -2.6; b.position.z = 2.7; g.add(a, b);
   const v = 2.1; let minule = 0;
@@ -132,13 +132,13 @@ function stavbaMuru(m: Materialy, g: THREE.Group, z0: number) {
   const t2 = new Sklapac(m, m.strk); t2.position.set(8.4, HORE, -40); t2.rotation.y = Math.PI; w.add(t2);
   const T = 12, hv = (y: number) => y + v / 2 + DZ + 0.55 * 1.15, H = new THREE.Vector3();
   const kluc = ciele.map((c, i) => {
-    const p = (q: B3, dy: number) => { const o = b1.zBodu(q[0], hv(q[1]) + dy, q[2], 0); return o; }, s = sklad[i], n = sklad[(i + 1) % 5];
+    const p = (q: B3, dy: number) => { const o = b1.zBodu(q[0], hv(q[1]) + dy, q[2], 0); return o; }, s = sklad[i], n = s;
     return [{ t: 0, poza: p(s, 1) }, { t: 0.08, poza: p(s, -0.04) }, { t: 0.15, poza: p(s, -0.04) }, { t: 0.28, poza: p(s, 2.9) }, { t: 0.5, poza: p([c[0] + 0.1, c[1], c[2] + 0.35], 0.95) }, { t: 0.63, poza: p(c, 0.02) }, { t: 0.7, poza: p(c, -0.05) }, { t: 0.78, poza: p(c, 1) }, { t: 1, poza: p(n, 1) }] as Kluc[];
   });
   return {
     cyklus: 60, reset: () => zasyp.reset(),
     krok(t: number, dt: number, prach: Prach, gx: number) {
-      const i = Math.min(4, Math.floor(t / T)), f = (t / T) % 1; b1.nastav(vzorka(kluc[i], f)); b1.blikaj(t); b1.updateMatrixWorld(true);
+      const i = 1, f = (t / T) % 1; b1.nastav(vzorka(kluc[i], f)); b1.blikaj(t); b1.updateMatrixWorld(true);
       b1.hak.getWorldPosition(H); w.worldToLocal(H); const drzi = f > 0.13 && f < 0.665, kyv = drzi ? Math.sin(t * 2.1) * 0.035 * krok(0.18, 0.3, f) * (1 - krok(0.5, 0.62, f)) : 0;
       za.position.copy(H); za.rotation.set(kyv, 0, kyv * 0.7);
       const oto = krok(0.2, 0.35, f) * (1 - krok(0.4, 0.58, f)) * 0.5; za.rotation.y = oto;
@@ -176,13 +176,13 @@ function zrovnavanie(m: Materialy, x: number): Scena {
   const b = new Bager(m, { rotator: true }); b.position.set(0, 0.02, -5.6); g.add(b);
   const T = 9; let minZ = 0;
   // ťahy vedľa seba; lyžica sa pri tom krúti v rotátore, aby bola stále rovnobežne s povrchom
-  const drahy = [-2.7, -1.2, 0.3, 1.8, 3.2], kl = drahy.map((a, i) => { const n = drahy[(i + 1) % 5], q = (ax: number, y: number, z: number, nn: number) => { const o = b.zoSpicky(ax, y, z, nn); o.rot = o.uhol + (z > 1 ? 0.3 : -0.12); return o; };
+  const drahy = [-2.7, -1.2, 0.3, 1.8, 3.2], kl = drahy.map((a, i) => { const n = a, q = (ax: number, y: number, z: number, nn: number) => { const o = b.zoSpicky(ax, y, z, nn); o.rot = o.uhol + (z > 1 ? 0.3 : -0.12); return o; };
     return [{ t: 0, poza: q(a, 0.9, 3.6, -0.9) }, { t: 0.1, poza: q(a, 0.06, 3.4, -0.85) }, { t: 0.34, poza: q(a, 0.05, 1.3, -0.65), plna: 0.35 }, { t: 0.56, poza: q(a, 0.06, -0.7, -0.42), plna: 0.6 }, { t: 0.66, poza: { ...q(a, 1.2, -0.4, 0.3), rot: 0.9 }, plna: 0.6 }, { t: 0.8, poza: { ...q((a + n) / 2, 1.5, 2.4, -0.5), rot: 1.7 }, plna: 0.1 }, { t: 1, poza: q(n, 0.9, 3.6, -0.9) }] as Kluc[]; });
   return { g, x, cyklus: 45, t0: 1.2, hustota: 5, zem: (a, z) => base(a, z), reset: () => p.reset(),
     priroda: { stromy: (a, z) => z < -30, trava: (a, z) => travnik(a + x, z), kamene: (a, z) => !vBoxe(a, z, R, -0.2), kz: [-13, 15] },
     kam: { poz: [8.6, 2.7, 9.6], ciel: [0.3, 1.9, -1.5] }, mobil: { poz: [5.4, 4.2, 17.5], ciel: [0, 2.1, -1.5] },
     krok(t, dt, prach) {
-      const i = Math.min(4, Math.floor(t / T)), f = (t / T) % 1, s = vzorka(kl[i], f); b.nastav(s); b.napln(s.plna); b.blikaj(t); b.updateMatrixWorld(true); b.spicka.getWorldPosition(V); V.x -= x;
+      const f = (t / T) % 1, s = vzorka(kl[1], f); b.nastav(s); b.napln(s.plna); b.blikaj(t); b.updateMatrixWorld(true); b.spicka.getWorldPosition(V); V.x -= x;
       if (f > 0.07 && f < 0.58) { const k = Math.max(1, Math.ceil(Math.abs(V.z - minZ) / 0.3)), z0 = V.z; for (let j = 0; j < k && k < 8; j++) p.odrez(V.x, 0.05, mix(z0, minZ, j / k), b.poza.uhol - b.poza.rot, 1.15, 0.4, 0.84); prach.zo({ x: V.x + x, y: 0.15, z: V.z, sila: 0.55, rozptyl: 0.9, kamen: f > 0.15 }, dt); }
       minZ = V.z; p.krok();
     } };
@@ -265,7 +265,7 @@ function jama(m: Materialy, x: number): Scena {
   const kop = new Kopanie(b, (i) => ({ kde: [-5.4 - (i % 2) * 0.4, D + 1, -16.8 - (i % 3) * 0.6], kam: [4.7 + ((i % 3) - 1) * 0.6, D + 4.9, -9.3 + ((i % 3) - 1) * 0.6] }), 11);
   // druhá dvojica v pozadí
   const b2 = new Bager(m); b2.position.set(-9, D + 3.15, -27); b2.rotation.y = 2; g.add(b2);
-  const kop2 = new Kopanie(b2, (i) => ({ kde: [-15, D + 3, -29 + (i % 2)], kam: [-4.4, D + 5.6, -22.5] }), 12.5);
+  const kop2 = new Kopanie(b2, (i) => ({ kde: [-15, D + 3, -29 + (i % 2)], kam: [-4.4, D + 5.6, -22.5] }), 11);
   return { g, x, cyklus: 55, t0: 3, hustota: 6, zem: h,
     priroda: { stromy: (a, z) => z < -56, trava: (a, z) => z < -54 || (z > J[3] + 1.5 && hrbole(a * 0.6, z * 0.6) > 0.02), kamene: vzdy, x: [-55, 80], kx: [-26, 26], kz: [-44, 12] },
     kam: { poz: [15, 3.4, 8], ciel: [0, -5, -13] }, mobil: { poz: [14, 5.6, 14.5], ciel: [1.3, -3.8, -12.5] },

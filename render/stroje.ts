@@ -20,10 +20,13 @@ export type Podklady = {
 };
 
 const TMAVA = new THREE.MeshStandardMaterial({ color: "#17181a", metalness: 0.55, roughness: 0.5 });
-const PAS = new THREE.MeshStandardMaterial({ color: "#5a4c3e", metalness: 0.55, roughness: 0.68 });
+const PAS = new THREE.MeshStandardMaterial({ color: "#4b4845", metalness: 0.7, roughness: 0.52 });
 const RETAZ = new THREE.MeshStandardMaterial({ color: "#8d8f93", metalness: 0.95, roughness: 0.35 });
 
 const tien = <T extends THREE.Object3D>(o: T) => { o.traverse((m) => { if ((m as THREE.Mesh).isMesh) { const p = ((m as THREE.Mesh).material as THREE.Material).transparent; m.castShadow = !p; m.receiveShadow = true; } }); return o; };
+const GUMA = new THREE.MeshStandardMaterial({ color: "#0d0d0e", metalness: 0, roughness: 0.42 });
+const SKLO = new THREE.MeshPhysicalMaterial({ color: "#0b1210", metalness: 0, roughness: 0.03, transparent: true, opacity: 0.34, envMapIntensity: 1.7, specularIntensity: 1, depthWrite: false });
+const OBSLUHA = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 });
 const box = (w: number, h: number, d: number, x: number, y: number, z: number) => new THREE.BoxGeometry(w, h, d).translate(x, y, z);
 
 /** Lak a kov strojov: farba z vrcholov, drsnosť a kov z druhého UV, navrch prach a blato. */
@@ -32,14 +35,17 @@ export function lak(hlina: THREE.Texture, spina: number) {
   m.onBeforeCompile = (s) => {
     s.uniforms.tH = { value: hlina };
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aRM; varying vec2 vRM; varying vec3 vL; varying vec3 vLN; varying float vHore;").replace("#include <begin_vertex>", "#include <begin_vertex>\n vRM=aRM; vL=position; vLN=normal; vHore=normalize(mat3(modelMatrix)*normal).y;");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vRM; varying vec3 vL; varying vec3 vLN; varying float vHore; uniform sampler2D tH; float spin; float lesk;")
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vRM; varying vec3 vL; varying vec3 vLN; varying float vHore; uniform sampler2D tH; float spin; float lesk; float skara;")
       .replace("#include <clearcoat_normal_fragment_begin>", "#include <clearcoat_normal_fragment_begin>\n").replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n material.clearcoat*=lesk;")
+      // zapečené tienenie: škáry nevidia oblohu
+      .replace("#include <lights_fragment_end>", "#include <lights_fragment_end>\n reflectedLight.indirectDiffuse*=skara; reflectedLight.indirectSpecular*=skara*skara; reflectedLight.directDiffuse*=mix(.55,1.,skara); clearcoatSpecularIndirect*=smoothstep(.15,.8,skara);")
       .replace("#include <color_fragment>", `#include <color_fragment>
+        skara=smoothstep(.0,.92,vColor.a); diffuseColor.a=1.;
         vec3 w3=pow(abs(vLN),vec3(4.)); w3/=(w3.x+w3.y+w3.z+1e-4); float q1=texture2D(tH,vL.zy*.23).g*w3.x+texture2D(tH,vL.xz*.23).g*w3.y+texture2D(tH,vL.xy*.23).g*w3.z, q2=texture2D(tH,vL.xy*1.1+vL.z).g;
-        spin=clamp(smoothstep(.62,.18,q1*.7+q2*.3-${spina.toFixed(2)}*.35)*${(0.25 + spina).toFixed(2)}+max(vHore,0.)*${(0.1 + spina * 0.45).toFixed(2)},0.,.9); float sklo=(1.-smoothstep(.16,.24,vRM.x))*(1.-step(.5,vRM.y))*(1.-step(.1,diffuseColor.g)); spin*=1.-sklo*.92; float zlta=smoothstep(.12,.35,diffuseColor.r-diffuseColor.b)*smoothstep(.1,.3,diffuseColor.g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.43,.012),zlta*.85); if(sklo>.5) diffuseColor.rgb=vec3(.012,.016,.018); lesk=max(max(zlta,smoothstep(.5,.75,min(diffuseColor.r,diffuseColor.b))),sklo)*(1.-spin); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.205,.13)*(.5+q2),spin);`)
+        spin=clamp(smoothstep(.62,.18,(q1*.7+q2*.3)*1.15-${spina.toFixed(2)}*.35)*${(0.2 + spina * 0.75).toFixed(2)}+max(vHore,0.)*${(0.04 + spina * 0.4).toFixed(2)}+(1.-skara)*(.25+q2*.5)*${(0.12 + spina * 0.5).toFixed(2)},0.,.9); float sklo=(1.-smoothstep(.16,.24,vRM.x))*(1.-step(.5,vRM.y))*(1.-step(.1,diffuseColor.g)); spin*=1.-sklo*.92; float zlta=smoothstep(.12,.35,diffuseColor.r-diffuseColor.b)*smoothstep(.1,.3,diffuseColor.g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.93,.40,.004),zlta*.85);${spina > 0.5 ? " diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.085,.09,.095),zlta); zlta=0.;" : ""} if(sklo>.5) diffuseColor.rgb=vec3(.012,.016,.018); lesk=max(max(zlta,smoothstep(.5,.75,min(diffuseColor.r,diffuseColor.b))),sklo)*(1.-spin); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.215,.145)*(.55+q2),spin);`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(clamp(vRM.x+.06,.06,1.),.95,spin);").replace("#include <metalnessmap_fragment>", "float metalnessFactor=vRM.y*(1.-spin);");
   };
-  m.customProgramCacheKey = () => "lak2" + spina;
+  m.customProgramCacheKey = () => "lak5" + spina;
   return m;
 }
 /** priradí materiály načítanému modelu */
@@ -49,6 +55,7 @@ export function nalakuj(o: THREE.Object3D, cisty: THREE.Material, spinavy: THREE
     const m = x as THREE.Mesh; if (!m.isMesh) return; const mat = m.material as THREE.MeshStandardMaterial;
     if (mat.name === "kov") { m.geometry.setAttribute("aRM", m.geometry.attributes.uv1); m.material = S.test(m.name || m.parent!.name) || S.test(m.parent!.name) ? spinavy : cisty; }
     else if (mat.name === "Majak") { mat.emissive.set("#ff7a10"); mat.name = "Majak"; }
+    else if (mat.name === "Sklo") { m.material = SKLO; m.renderOrder = 2; }
     else { mat.polygonOffset = true; mat.polygonOffsetFactor = -2; mat.depthWrite = false; }
   });
 }
@@ -66,16 +73,50 @@ export function hrudka(rx: number, ry: number, rz: number, seed = 1, detail = 26
   return g;
 }
 
+/** ohybná hydraulická hadica medzi dvoma bodmi s danými smermi */
+class Hadica {
+  g = new THREE.BufferGeometry(); private static N = 14; private static K = 6;
+  constructor(private r: number) {
+    const { N, K } = Hadica, ix: number[] = []; for (let i = 0; i < N; i++) for (let k = 0; k < K; k++) { const a = i * K + k, b = i * K + ((k + 1) % K); ix.push(a, b, a + K, b, b + K, a + K); }
+    this.g.setIndex(ix); this.g.setAttribute("position", new THREE.BufferAttribute(new Float32Array((N + 1) * K * 3), 3)); this.g.setAttribute("normal", new THREE.BufferAttribute(new Float32Array((N + 1) * K * 3), 3));
+  }
+  /** a, b sú konce, ta a tb sú smery von z príchytiek (dĺžka = tuhosť) */
+  daj(a: V3, ta: V3, b: V3, tb: V3) {
+    const { N, K } = Hadica, P = this.g.attributes.position, O = this.g.attributes.normal, c1 = a.map((v, i) => v + ta[i]), c2 = b.map((v, i) => v + tb[i]);
+    for (let i = 0; i <= N; i++) {
+      const t = i / N, u = 1 - t, p = a.map((v, k) => u * u * u * v + 3 * u * u * t * c1[k] + 3 * u * t * t * c2[k] + t * t * t * b[k]), d = a.map((v, k) => u * u * (c1[k] - v) + 2 * u * t * (c2[k] - c1[k]) + t * t * (b[k] - c2[k])), l = Math.hypot(d[0], d[1], d[2]) || 1, dx = d[0] / l, dy = d[1] / l, dz = d[2] / l;
+      // n1 kolmo na smer v rovine ramena, n2 dopočítaný
+      const h = Math.hypot(dx, dy) || 1, n1 = [-dy / h, dx / h, 0], n2 = [dy * n1[2] - dz * n1[1], dz * n1[0] - dx * n1[2], dx * n1[1] - dy * n1[0]];
+      for (let k = 0; k < K; k++) { const f = (k / K) * Math.PI * 2, q = Math.cos(f), s = Math.sin(f), X = n1[0] * q + n2[0] * s, Y = n1[1] * q + n2[1] * s, Z = n1[2] * q + n2[2] * s; O.setXYZ(i * K + k, X, Y, Z); P.setXYZ(i * K + k, p[0] + X * this.r, p[1] + Y * this.r, p[2] + Z * this.r); }
+    }
+    P.needsUpdate = O.needsUpdate = true;
+  }
+}
+/** obsluha v kabíne: reflexná vesta, prilba, ruky na pákach (súradnice nadstavby) */
+function obsluha() {
+  const f = (g: THREE.BufferGeometry, c: string) => { const q = g.index ? g.toNonIndexed() : g, k = new THREE.Color(c), n = q.attributes.position.count, a = new Float32Array(n * 3); for (let i = 0; i < n; i++) a.set([k.r, k.g, k.b], i * 3); q.setAttribute("color", new THREE.BufferAttribute(a, 3)); q.deleteAttribute("uv"); return q; };
+  const cap = (a: V3, b: V3, r: number, c: string) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), v = B.clone().sub(A), g = new THREE.CapsuleGeometry(r, v.length(), 5, 12); g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), v.normalize())); const m = A.add(B).multiplyScalar(0.5); return f(g.translate(m.x, m.y, m.z), c); };
+  const z = -0.85, V = "#ff5a0a", T = "#1d2530", diely = [cap([0.12, 0.86, z], [0.1, 1.2, z], 0.17, V), cap([0.1, 1.2, z - 0.13], [0.1, 1.2, z + 0.13], 0.09, V), f(new THREE.SphereGeometry(0.105, 18, 14).scale(1, 1.2, 0.92).translate(0.14, 1.49, z), "#b98263"), f(new THREE.SphereGeometry(0.135, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.1, 1, 1).translate(0.135, 1.53, z), "#e9e9e4"), f(new THREE.CylinderGeometry(0.17, 0.17, 0.014, 20).scale(1.05, 1, 0.85).translate(0.16, 1.53, z), "#e9e9e4"), f(new THREE.CylinderGeometry(0.176, 0.176, 0.05, 18).translate(0.115, 0.98, z), "#dfe2d2")];
+  for (const s of [-1, 1]) diely.push(cap([0.1, 1.2, z + s * 0.21], [0.2, 0.96, z + s * 0.25], 0.055, V), cap([0.2, 0.96, z + s * 0.25], [0.45, 0.97, z + s * 0.23], 0.045, T), cap([0.16, 0.76, z + s * 0.1], [0.55, 0.78, z + s * 0.12], 0.08, T), cap([0.55, 0.78, z + s * 0.12], [0.68, 0.42, z + s * 0.12], 0.06, T), f(new THREE.SphereGeometry(0.05, 10, 8).translate(0.5, 0.98, z + s * 0.23), "#b98263"));
+  return new THREE.Mesh(mergeGeometries(diely)!, OBSLUHA);
+}
+
 export type Poza = { uhol: number; r: number; y: number; n: number; rot: number };
-type V2 = [number, number];
+type V2 = [number, number]; type V3 = [number, number, number];
 const oto = (p: V2, a: number): V2 => { const c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; };
 const plus = (a: V2, b: V2): V2 => [a[0] + b[0], a[1] + b[1]];
+
+/** príchytky hadíc na jednotlivých dieloch */
+const HAD = {
+  kolesovy: { start: [-0.12, 0.95] as V2, pata: [0.95, 0.5] as V2, kon: [3.95, 0.3] as V2, nas: [0.6, 0.3] as V2, pad: -0.32, pad2: -0.35, z: 0.2, zn: 0.2 },
+  pasovy: { start: [-0.12, 0.95] as V2, pata: [0.95, 0.5] as V2, kon: [3.95, 0.3] as V2, nas: [0.6, 0.3] as V2, pad: -0.32, pad2: -0.35, z: 0.2, zn: 0.2 },
+};
 
 /** Bager s kĺbmi. Čelom ide v smere +Z. Ramená počíta spätne z polohy závesu lyžice (r od osi otáčania, y nad zemou). */
 export class Bager extends THREE.Group {
   lyz = new THREE.Object3D(); hak = new THREE.Object3D(); spicka = new THREE.Object3D(); naklad: THREE.Mesh;
   private u: Record<string, THREE.Object3D> = {}; private k: number; private AK: number; private L1: number; private L2: number; private a1: number; private koleno: number; private P: V2; private zub: number;
-  private clanky?: THREE.InstancedMesh; private tocia: { o: THREE.Object3D; r: number; l: boolean }[] = []; private drahaL = 0; private drahaP = 0; private majak: THREE.MeshStandardMaterial[] = [];
+  private clanky?: THREE.InstancedMesh; private tocia: { o: THREE.Object3D; r: number; l: boolean }[] = []; private drahaL = 0; private drahaP = 0; private majak: THREE.MeshStandardMaterial[] = []; private hadice: Hadica[] = [];
   poza: Poza = { uhol: 0, r: 6, y: 2.4, n: 0.2, rot: 0 };
   /** natočenie lyžice pri n = 0 (drží náklad) */
   private static B0 = -2.225;
@@ -100,6 +141,8 @@ export class Bager extends THREE.Group {
     this.spicka.position.set(this.zub * 0.99, -0.19, 0); kyv.add(this.spicka);
     telo.traverse((o) => { const m = o as THREE.Mesh; if (/^Koleso_/.test(o.name) && !o.name.includes("__")) this.tocia.push({ o, r: 0.525 * this.k, l: o.name.endsWith("L") }); if (/^(Hnacie|Napinacie)_koleso_\w+$/.test(o.name) && !o.name.includes("__")) this.tocia.push({ o, r: 0.41, l: o.name.endsWith("Lavy") }); if (m.isMesh && (m.material as THREE.Material).name === "Majak") { m.material = (m.material as THREE.Material).clone(); this.majak.push(m.material as THREE.MeshStandardMaterial); } });
     this.tocia.forEach((t) => t.o.rotation.set(0, 0, 0));
+    u.Nadstavba.add(obsluha());
+    for (let i = 0; i < 12; i++) { const h = new Hadica(i < 4 ? 0.026 : 0.019); this.hadice.push(h); const m = new THREE.Mesh(h.g, GUMA); m.frustumCulled = false; u.Nadstavba.add(m); }
     if (!volba.kolesovy) this.pasy();
     tien(this); this.nastav(this.poza);
   }
@@ -146,6 +189,14 @@ export class Bager extends THREE.Group {
     const nas = Math.atan2(Math.sin(f) * d - Math.sin(f1) * L1, Math.cos(f) * d - Math.cos(f1) * L1), nr = nas - boom - this.koleno;
     let b = (this.volba.hak ? -Math.PI / 2 : Bager.B0 - p.n) - nas; b = clamp(Math.atan2(Math.sin(b), Math.cos(b)), -2.2, 0.85);
     V.rotation.z = boom; u.Nasada.rotation.z = nr; u.Lyzica_kyv.rotation.z = b; if (u.Rotacia) u.Rotacia.rotation.x = p.rot;
+    // hadice: 0–3 nadstavba→výložník, 4–9 výložník→násada, 10–11 násada→rýchloupínač
+    const K = u.koniec, N = u.Nasada, uV = (q: V2): V2 => plus([V.position.x, V.position.y], oto([q[0] * AK, q[1] * AK], boom)), uK = (q: V2) => uV(plus([K.position.x, K.position.y], oto(q, this.koleno))), uN = (q: V2) => uK(plus([N.position.x, N.position.y], oto(q, nr))), uL = (q: V2) => uN(plus([2.3, 0], oto(q, b)));
+    const smer = (f: (q: V2) => V2, o: V2, s: V2): V2 => { const A = f(o), C = f([o[0] + s[0], o[1] + s[1]]); return [C[0] - A[0], C[1] - A[1]]; }, H = this.volba.kolesovy ? HAD.kolesovy : HAD.pasovy;
+    this.hadice.forEach((h, i) => {
+      if (i < 4) { const z = -0.105 + i * 0.07, e = uV(H.pata), t = smer(uV, H.pata, [-0.45, 0.12]); h.daj([H.start[0], H.start[1], z * 1.5], [-0.12, 0.62 + (i % 2) * 0.05, 0], [e[0], e[1], z], [t[0], t[1], 0]); }
+      else if (i < 10) { const s = i < 7 ? -1 : 1, k = (i - 4) % 3, A: V2 = [H.kon[0] - k * 0.05, H.kon[1] - k * 0.07], B2: V2 = [H.nas[0] + k * 0.05, H.nas[1] - k * 0.07], a = uK(A), t = smer(uK, A, [0.5 + k * 0.05, H.pad - k * 0.05]), e = uN(B2), w = smer(uN, B2, [-0.42 - k * 0.04, H.pad2 - k * 0.04]), z = s * (H.z + k * 0.012); h.daj([a[0], a[1], z], [t[0], t[1], s * 0.1], [e[0], e[1], s * (H.zn + k * 0.012)], [w[0], w[1], s * 0.16]); }
+      else { const s = i === 10 ? -1 : 1, a = uN([1.72, 0.2]), t = smer(uN, [1.72, 0.2], [0.4, 0.22]), e = uL([0.1, 0.3]), w = smer(uL, [0.1, 0.3], [-0.24, 0.2]); h.daj([a[0], a[1], s * 0.15], [t[0], t[1], s * 0.14], [e[0], e[1], s * 0.12], [w[0], w[1], s * 0.12]); }
+    });
     // hydraulika a pákový mechanizmus
     const bm = plus([V.position.x, V.position.y], oto([1.72 * AK, 0.66 * AK], boom)); this.piest("Vyloznik_L", bm); this.piest("Vyloznik_P", bm);
     this.piest("Nasada", plus([u.Nasada.position.x, u.Nasada.position.y], oto([-0.56, 0.24], nr)));
