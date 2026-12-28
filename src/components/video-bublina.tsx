@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 
-/** Video v bubline: hrá samo, bez zvuku, dokola; sklenené tlačidlo zapne zvuk. */
+/** Video na celú plochu: hrá samo, bez zvuku, dokola; sklenené tlačidlo zapne zvuk. */
 export function VideoBublina({ src, poster }: { src: string; poster?: string }) {
   const ref = useRef<HTMLVideoElement>(null);
   const [zvuk, setZvuk] = useState(false);
@@ -15,12 +15,12 @@ export function VideoBublina({ src, poster }: { src: string; poster?: string }) 
   };
   return (
     <>
-      <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" className="absolute inset-0 h-full w-full object-cover" />
+      <video ref={ref} src={src} poster={poster} autoPlay muted loop playsInline preload="auto" className="absolute inset-0 h-full w-full object-cover object-[42%_50%]" />
       <button
         type="button"
         onClick={prepni}
         aria-label={zvuk ? "Vypnúť zvuk" : "Zapnúť zvuk"}
-        className="group sklo sklo-tlacidlo absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full sm:bottom-4 sm:right-4"
+        className="group sklo sklo-tlacidlo absolute bottom-5 right-4 z-10 grid h-11 w-11 place-items-center rounded-full sm:bottom-7 sm:right-7"
       >
         <span className="ikona grid place-items-center">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
