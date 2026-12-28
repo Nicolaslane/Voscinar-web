@@ -4,6 +4,8 @@ import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
+import { FilmZaber } from "@/components/film/film-zaber";
+import { zabery } from "@/config/film";
 import { firma } from "@/config/firma";
 import type { Kategoria } from "@/config/kategorie";
 import { eur, fmt, najdiSluzbu, odhad, predvolene, type Hodnoty, type Pole } from "@/lib/sluzby";
@@ -49,6 +51,13 @@ export function KonfiguratorJednoduchy({ kategoria }: { kategoria: Kategoria }) 
 
   return (
     <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr] lg:items-start">
+      {/* filmový záber k vybranej službe */}
+      <div className="sklo vynor rounded-[34px] p-2 lg:col-span-2">
+        <div className="relative aspect-[4/5] max-h-[62svh] w-full overflow-hidden rounded-[26px] bg-[#1a100b] sm:aspect-[21/9]">
+          <FilmZaber zaber={zabery[polozka.slug] ?? 1} />
+        </div>
+      </div>
+
       {/* výber služby */}
       <div className="bez-listy vynor -mx-4 flex gap-2 overflow-x-auto px-4 lg:col-span-2 lg:mx-0 lg:flex-wrap lg:px-0">
         {polozky.map((p) => (

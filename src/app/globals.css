@@ -115,10 +115,6 @@ html:has(.cierna), html:has(.cierna) body { background: #000; color: #fff; }
   transform: scale(1.08);
 }
 
-/* filmový úvod */
-html.film-snap { scroll-snap-type: y mandatory; }
-.film-stop { scroll-snap-align: start; scroll-snap-stop: always; }
-.film-clona { background: radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(10,4,2,.42) 100%), linear-gradient(to bottom, rgba(10,4,2,.22), transparent 16%, transparent 62%, rgba(10,4,2,.66)); }
-@keyframes film-sipka { 0%, 100% { transform: translateY(4px) } 50% { transform: translateY(-5px) } }
-.film-sipka { animation: film-sipka 1.8s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .film-sipka { animation: none } }
+/* záber v konfigurátore */
+@keyframes film-nastup { from { opacity: 0 } }
+.film-nastup { animation: film-nastup .8s ease-out both; }

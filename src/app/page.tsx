@@ -4,7 +4,7 @@ import { video } from "@/config/domov";
 import { Bubliny } from "@/components/bubliny";
 import { VideoBublina } from "@/components/video-bublina";
 import { firma } from "@/config/firma";
-import { Film } from "@/components/film/film";
+import { Logo } from "@/components/logo";
 
 export default function Domov() {
   return (
@@ -13,20 +13,14 @@ export default function Domov() {
 
       <MenuSklo />
 
-      <Film nazov={firma.nazov} ciel="#sluzby" />
+      <div className="relative mx-auto max-w-6xl px-4 pb-10 pt-[1.1rem] sm:px-6 sm:pt-[1.5rem]">
+        <h1 className="vynor mb-6 flex justify-center text-white sm:mb-8">
+          <Logo nazov={firma.nazov} className="h-[3.6rem] w-auto sm:h-[4.4rem]" />
+        </h1>
 
-      {/* výber služieb pod filmom */}
-      <div id="sluzby" className="film-stop relative mx-auto min-h-lvh max-w-6xl px-4 pb-10 pt-[1.35rem] sm:px-6 sm:pt-[1.85rem]">
-        <header className="vynor mb-8 text-center sm:mb-10">
-          <h2 className="text-[clamp(1.25rem,2.4vw,1.6rem)] font-semibold tracking-[-0.02em] text-white/85">Naše služby</h2>
-        </header>
-
-        {/* 3 zvislé bubliny */}
-        <Bubliny />
-
-        {/* ležatá bublina na video */}
-        <section id="video" className="mt-6 sm:mt-8">
-          <div className="sklo vynor rounded-[34px] p-3" style={{ animationDelay: "550ms" }}>
+        {/* video hore */}
+        <section id="video">
+          <div className="sklo vynor rounded-[34px] p-3" style={{ animationDelay: "80ms" }}>
             <div className="relative aspect-video overflow-hidden rounded-[24px] bg-white/[0.04] ring-1 ring-white/10">
               {video.src ? (
                 <VideoBublina src={video.src} poster={video.poster} />
@@ -41,6 +35,11 @@ export default function Domov() {
             {video.nadpis && <p className="px-2 pb-1 pt-3 text-lg font-semibold">{video.nadpis}</p>}
           </div>
         </section>
+
+        <h2 id="sluzby" className="vynor mb-5 mt-9 text-center text-[clamp(1.25rem,2.4vw,1.6rem)] font-semibold tracking-[-0.02em] text-white/85 sm:mb-7 sm:mt-12">Naše služby</h2>
+
+        {/* 3 zvislé bubliny */}
+        <Bubliny />
       </div>
     </main>
   );
