@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { Bager, BLOK, blokGeometria, clamp, hladko, hrudka, krok, mix, nahoda, Sklapac, vzorka, zaves, type Kluc, type Podklady } from "./stroje";
-import { hrbole, Prach, teren, type Povrch, type Vyska } from "./prostredie";
+import { hrbole, Prach, teren, type Miesto, type Povrch, type Vyska } from "./prostredie";
 
 type B3 = [number, number, number];
 export type Zaber = { poz: B3; ciel: B3 };
@@ -11,6 +11,7 @@ export type Scena = {
   posun?: (t: number) => number; // kamera ide so strojmi
   krok: (t: number, dt: number, prach: Prach) => void;
   reset?: () => void;
+  priroda: { stromy: Miesto; trava: Miesto; kamene: Miesto; x?: [number, number]; kx?: [number, number]; kz?: [number, number] };
 };
 export type Materialy = Podklady & { teren: THREE.Material; blok: THREE.Material; voda: THREE.Material };
 
@@ -77,6 +78,10 @@ function jazda(a: Sklapac, os: "x" | "z", smer: number, kde: number) { const d =
 const bezna: Povrch = (x, z, y, s) => { const v = 0.94 + hrbole(x * 1.7 + 9, z * 1.7) * 0.45, m = 1 - clamp(s * 1.6, 0, 0.35), tr = krok(-17, -34, z + hrbole(x * 0.7, z * 0.7) * 26) * krok(0.25, 0.08, s) * krok(-1.2, -0.3, y); // vzadu tráva
   return { farba: [v * m * mix(1, 0.5, tr), v * m * mix(0.98, 0.86, tr), v * m * mix(0.95, 0.4, tr)] }; };
 
+/** kde v bežnom teréne rastie tráva (rovnaký vzorec ako farba povrchu) */
+const travnik = (x: number, z: number) => krok(-17, -34, z + hrbole(x * 0.7, z * 0.7) * 26) > 0.45;
+const vzdy: Miesto = () => true;
+
 // =============== 1. jazda dvoch bagrov ===============
 function jazdaBagrov(m: Materialy): Scena {
   const g = new THREE.Group(), KO = 40, drahy = [-1.125, 1.125].map((d) => -2.6 + d).concat([-1.13, 1.13].map((d) => 2.7 + d));
@@ -91,6 +96,7 @@ function jazdaBagrov(m: Materialy): Scena {
     q.nastav({ uhol: Math.sin(t * 0.23 + i * 2) * 0.07, r: 6.3 - i * 0.5 + Math.sin(t * 0.9 + i) * 0.05, y: 2.3 + Math.sin(t * 1.7 + i) * 0.05 + i * 0.25, n: 0.5, rot: Math.sin(t * 0.3 + i) * 0.12 }); q.napln(0); q.blikaj(t + i);
   };
   return { g, x: 0, cyklus: 1e9, t0: 0, hustota: 5, zem: h, posun: (t) => ((t * v) % KO) - KO,
+    priroda: { stromy: (a, z) => z < -34, trava: travnik, kamene: (a, z) => drahy.every((d) => Math.abs(z - d) > 0.45), x: [-110, 40], kx: [-48, 24], kz: [-12, 14] },
     kam: { poz: [16.5, 2.2, 9.6], ciel: [0.4, 2.0, -0.4] }, mobil: { poz: [23, 3, 10], ciel: [0.9, 2.7, -0.6] },
     krok(t, dt, prach) {
       const x = ((t * v) % KO) - KO, d = clamp(t - minule, 0, 0.1) * v; minule = t; postav(a, x - 1.2, t, 0); postav(b, x + 1, t, 1); a.chod(d); b.chod(d);
@@ -154,6 +160,7 @@ function murik(m: Materialy, x: number): Scena {
   const h: Vyska = (a, z) => zaMurom(a, z) + hrbole(a + x, z) * mix(1, 0.3, krok(26, 12, Math.hypot(a, z + 3))) * (z < 0.6 && z > -2.5 ? 0 : 1);
   g.add(teren({ x0: -51, x1: 46, jadro: [-15, 15, -20, 15], h, povrch: (a, z, y, q) => (z > -2.6 && z < 1.4 ? { strk: 0.85 } : bezna(a + x, z, y, q)), hranyZ: [-2.4, -5.6] }, m.teren));
   return { g, x, cyklus: s.cyklus, t0: 13, hustota: 4, zem: (a, z) => (z < 0.4 && z > -5 ? 2.2 : h(a, z)), reset: s.reset, krok: (t, dt, p) => s.krok(t, dt, p, x),
+    priroda: { stromy: (a, z) => z < -32 && Math.abs(a - 8.4) > 7, trava: (a, z) => travnik(a + x, z) && Math.abs(a - 8.4) > 2.5, kamene: (a, z) => z > 1 || z < -5.8 },
     kam: { poz: [10.2, 5.4, 16.4], ciel: [0.6, 1.9, -1.5] }, mobil: { poz: [9, 7, 24.5], ciel: [0.1, 2.3, -2] } };
 }
 
@@ -172,6 +179,7 @@ function zrovnavanie(m: Materialy, x: number): Scena {
   const drahy = [-2.7, -1.2, 0.3, 1.8, 3.2], kl = drahy.map((a, i) => { const n = drahy[(i + 1) % 5], q = (ax: number, y: number, z: number, nn: number) => { const o = b.zoSpicky(ax, y, z, nn); o.rot = o.uhol + (z > 1 ? 0.3 : -0.12); return o; };
     return [{ t: 0, poza: q(a, 0.9, 3.6, -0.9) }, { t: 0.1, poza: q(a, 0.06, 3.4, -0.85) }, { t: 0.34, poza: q(a, 0.05, 1.3, -0.65), plna: 0.35 }, { t: 0.56, poza: q(a, 0.06, -0.7, -0.42), plna: 0.6 }, { t: 0.66, poza: { ...q(a, 1.2, -0.4, 0.3), rot: 0.9 }, plna: 0.6 }, { t: 0.8, poza: { ...q((a + n) / 2, 1.5, 2.4, -0.5), rot: 1.7 }, plna: 0.1 }, { t: 1, poza: q(n, 0.9, 3.6, -0.9) }] as Kluc[]; });
   return { g, x, cyklus: 45, t0: 1.2, hustota: 5, zem: (a, z) => base(a, z), reset: () => p.reset(),
+    priroda: { stromy: (a, z) => z < -30, trava: (a, z) => travnik(a + x, z), kamene: (a, z) => !vBoxe(a, z, R, -0.2), kz: [-13, 15] },
     kam: { poz: [8.6, 2.7, 9.6], ciel: [0.3, 1.9, -1.5] }, mobil: { poz: [5.4, 4.2, 17.5], ciel: [0, 2.1, -1.5] },
     krok(t, dt, prach) {
       const i = Math.min(4, Math.floor(t / T)), f = (t / T) % 1, s = vzorka(kl[i], f); b.nastav(s); b.napln(s.plna); b.blikaj(t); b.updateMatrixWorld(true); b.spicka.getWorldPosition(V); V.x -= x;
@@ -193,6 +201,7 @@ function etaz(m: Materialy, x: number): Scena {
   const t = new Sklapac(m, m.zemina); t.position.set(1.2, 0, 0.2); t.rotation.y = Math.PI / 2; g.add(t);
   const kop = new Kopanie(b, (i) => ({ kde: [-5.4 - (i % 2) * 0.5, E + 0.75, -7.6 + (i % 3) * 0.7], kam: [-0.7 + ((i * 1.3) % 2.2), E + 2.35, 0.1] }), 11);
   return { g, x, cyklus: 55, t0: 3.2, hustota: 4, zem: h,
+    priroda: { stromy: (a, z) => z < -34, trava: (a, z) => travnik(a + x, z), kamene: vzdy, kz: [-16, 14] },
     kam: { poz: [11.5, 3.2, 13.5], ciel: [0, 2.5, -4] }, mobil: { poz: [12.2, 4.6, 19], ciel: [0.2, 4, -4] },
     krok(c, dt, prach) { const f = kop.krok(c, dt, prach, x); const n = clamp((kop.i + krok(0.64, 0.75, f)) / 5); t.naplnene(0.12 + n * 0.88); const kyv = f > 0.66 && f < 0.95 ? Math.sin((f - 0.66) * 60) * Math.exp(-(f - 0.66) * 14) * 0.03 : 0; t.position.y = kyv; t.rotation.z = kyv * 0.3; } };
 }
@@ -208,6 +217,7 @@ function jazero(m: Materialy, x: number): Scena {
   const kopa = new THREE.Mesh(hrudka(3.2, 1.9, 2.6, 8, 34), m.zemina); kopa.position.set(-11.6, -0.05, 4.2); kopa.castShadow = kopa.receiveShadow = true; g.add(kopa);
   const kop = new Kopanie(b, (i) => ({ kde: [1 + (i % 2) * 0.4, -1.75, 7 + (i % 3) * 0.9], kam: [-10.6, 4.1, 4.6], tah: 2.2 }), 12);
   return { g, x, cyklus: s.cyklus, t0: 14, hustota: 4, zem: (a, z) => (z - Z0 < 0.4 && z - Z0 > -5 ? 2.2 : Math.max(hlad, h(a, z))), reset: s.reset,
+    priroda: { stromy: (a, z) => z < -42 && Math.abs(a - 8.4) > 7, trava: (a, z) => travnik(a + x, z + 12) && z < -28 && Math.abs(a - 8.4) > 2.5, kamene: (a, z, y) => (z > Z0 + 1 || z < Z0 - 5.8) && y > -0.5, kx: [-18, 18], kz: [-26, 18] },
     kam: { poz: [10.5, 5.4, 21], ciel: [-0.6, 1.7, -3] }, mobil: { poz: [7.5, 8.2, 30], ciel: [-1.6, 1.8, -2] },
     krok(t, dt, prach) { s.krok(t, dt, prach, x); kop.krok(t, dt, prach, x); } };
 }
@@ -229,6 +239,7 @@ function ryha(m: Materialy, x: number): Scena {
   const b = new Bager(m); b.position.set(0, base(0, Zc) + 0.03, Zc); g.add(b);
   const kop = new Kopanie(b, (i) => ({ kde: [0.3, -1.75 - (i % 3) * 0.33, 1.5 - (i % 3) * 0.35], kam: [-4.3, 3.6, 0.2 + (i % 2) * 0.9], tah: 2.1 }), 10.5);
   return { g, x, cyklus: 52.5, t0: 1, hustota: 4, zem: (a, z) => (Math.abs(a) < S && z > 0 ? HL : base(a, z) + kopa(a, z)), reset: () => p.reset(),
+    priroda: { stromy: (a, z) => z < -30, trava: (a, z) => travnik(a + x, z), kamene: (a, z) => !vBoxe(a, z, box, -0.1), kx: [-11, 11], kz: [-12, 16] },
     kam: { poz: [3.2, 5.4, 13.2], ciel: [-0.3, 0.2, -0.4] }, mobil: { poz: [2.4, 6.6, 15.6], ciel: [-0.2, 0, 0] },
     krok(t, dt, prach) { const f = kop.krok(t, dt, prach, x); if (f > 0.1 && f < 0.32) { b.spicka.getWorldPosition(V); if (V.y < 0) p.odrez(0, Math.max(HL, V.y), V.z, 0, S - 0.02, 0.35, 0.68); } p.krok(); } };
 }
@@ -256,6 +267,7 @@ function jama(m: Materialy, x: number): Scena {
   const b2 = new Bager(m); b2.position.set(-9, D + 3.15, -27); b2.rotation.y = 2; g.add(b2);
   const kop2 = new Kopanie(b2, (i) => ({ kde: [-15, D + 3, -29 + (i % 2)], kam: [-4.4, D + 5.6, -22.5] }), 12.5);
   return { g, x, cyklus: 55, t0: 3, hustota: 6, zem: h,
+    priroda: { stromy: (a, z) => z < -56, trava: (a, z) => z < -54 || (z > J[3] + 1.5 && hrbole(a * 0.6, z * 0.6) > 0.02), kamene: vzdy, x: [-55, 80], kx: [-26, 26], kz: [-44, 12] },
     kam: { poz: [15, 3.4, 8], ciel: [0, -5, -13] }, mobil: { poz: [14, 5.6, 14.5], ciel: [1.3, -3.8, -12.5] },
     krok(c, dt, prach) { const f = kop.krok(c, dt, prach, x); kop2.krok(c + 4, dt, prach, x); t.naplnene(0.12 + 0.88 * clamp((kop.i + krok(0.64, 0.75, f)) / 5)); } };
 }

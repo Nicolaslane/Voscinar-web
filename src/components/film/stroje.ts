@@ -28,17 +28,18 @@ const box = (w: number, h: number, d: number, x: number, y: number, z: number) =
 
 /** Lak a kov strojov: farba z vrcholov, drsnosť a kov z druhého UV, navrch prach a blato. */
 export function lak(hlina: THREE.Texture, spina: number) {
-  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.15 });
+  const m = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 1, metalness: 1, envMapIntensity: 1.35, clearcoat: 1, clearcoatRoughness: 0.06 });
   m.onBeforeCompile = (s) => {
     s.uniforms.tH = { value: hlina };
     s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nattribute vec2 aRM; varying vec2 vRM; varying vec3 vL; varying vec3 vLN; varying float vHore;").replace("#include <begin_vertex>", "#include <begin_vertex>\n vRM=aRM; vL=position; vLN=normal; vHore=normalize(mat3(modelMatrix)*normal).y;");
-    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vRM; varying vec3 vL; varying vec3 vLN; varying float vHore; uniform sampler2D tH; float spin;")
+    s.fragmentShader = s.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vRM; varying vec3 vL; varying vec3 vLN; varying float vHore; uniform sampler2D tH; float spin; float lesk;")
+      .replace("#include <clearcoat_normal_fragment_begin>", "#include <clearcoat_normal_fragment_begin>\n").replace("#include <lights_physical_fragment>", "#include <lights_physical_fragment>\n material.clearcoat*=lesk;")
       .replace("#include <color_fragment>", `#include <color_fragment>
         vec3 w3=pow(abs(vLN),vec3(4.)); w3/=(w3.x+w3.y+w3.z+1e-4); float q1=texture2D(tH,vL.zy*.23).g*w3.x+texture2D(tH,vL.xz*.23).g*w3.y+texture2D(tH,vL.xy*.23).g*w3.z, q2=texture2D(tH,vL.xy*1.1+vL.z).g;
-        spin=clamp(smoothstep(.62,.18,q1*.7+q2*.3-${spina.toFixed(2)}*.35)*${(0.25 + spina).toFixed(2)}+max(vHore,0.)*${(0.1 + spina * 0.45).toFixed(2)},0.,.9); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.205,.13)*(.5+q2),spin);`)
+        spin=clamp(smoothstep(.62,.18,q1*.7+q2*.3-${spina.toFixed(2)}*.35)*${(0.25 + spina).toFixed(2)}+max(vHore,0.)*${(0.1 + spina * 0.45).toFixed(2)},0.,.9); float sklo=(1.-smoothstep(.16,.24,vRM.x))*(1.-step(.5,vRM.y))*(1.-step(.1,diffuseColor.g)); spin*=1.-sklo*.92; float zlta=smoothstep(.12,.35,diffuseColor.r-diffuseColor.b)*smoothstep(.1,.3,diffuseColor.g); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.90,.43,.012),zlta*.85); if(sklo>.5) diffuseColor.rgb=vec3(.012,.016,.018); lesk=max(max(zlta,smoothstep(.5,.75,min(diffuseColor.r,diffuseColor.b))),sklo)*(1.-spin); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.30,.205,.13)*(.5+q2),spin);`)
       .replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(clamp(vRM.x+.06,.06,1.),.95,spin);").replace("#include <metalnessmap_fragment>", "float metalnessFactor=vRM.y*(1.-spin);");
   };
-  m.customProgramCacheKey = () => "lak" + spina;
+  m.customProgramCacheKey = () => "lak2" + spina;
   return m;
 }
 /** priradí materiály načítanému modelu */
