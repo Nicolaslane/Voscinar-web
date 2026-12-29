@@ -10,3 +10,9 @@ export const video: { src?: string; poster?: string; nadpis?: string } = {
   src: "/video/ukazka.mp4",
   poster: "/video/ukazka.jpg",
 };
+
+// Krátky text „o nás“ cez video na hlavnej stránke.
+export const oNas = {
+  nadpis: "Od prvého výkopu po hotový múr.",
+  text: "Sme Voščinár Group. Staviame oporné múry, kopeme základy, upravujeme terén a staráme sa o jarky, nádrže a brehy. Materiál dovezieme a zeminu odvezieme, takže všetko vybavíš na jednom mieste.",
+};
