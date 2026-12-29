@@ -115,10 +115,6 @@ html:has(.cierna), html:has(.cierna) body { background: #000; color: #fff; }
   transform: scale(1.08);
 }
 
-/* záber v konfigurátore */
-@keyframes film-nastup { from { opacity: 0 } }
-.film-nastup { animation: film-nastup .8s ease-out both; }
-
 html:has(.cierna) { scroll-behavior: smooth; }
 
 /* recenzie: oblačik s chvostíkom a tri rady, ktoré idú dokola */
