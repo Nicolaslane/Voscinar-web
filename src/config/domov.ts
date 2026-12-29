@@ -7,8 +7,8 @@ export const karty: { nadpis: string; text: string; foto?: string; href?: string
 ];
 
 export const video: { src?: string; poster?: string; nadpis?: string } = {
-  src: "/video/ukazka.mp4",
-  poster: "/video/ukazka.jpg",
+  src: "/video/uvod.mp4",
+  poster: "/video/uvod.jpg",
 };
 
 // Krátky text „o nás“ cez video na hlavnej stránke (údaje z pôvodného webu firmy).
