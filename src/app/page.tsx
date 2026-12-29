@@ -90,6 +90,12 @@ export default function Domov() {
                 {firma.hodiny.map((h) => <dd key={h} className="mt-0.5 font-medium">{h}</dd>)}
               </div>
               <div>
+                <dt className="text-white/55">E-mail</dt>
+                <dd className="mt-0.5 font-medium [overflow-wrap:anywhere]">
+                  <a href={`mailto:${firma.email}`} className="underline decoration-white/30 underline-offset-4 hover:decoration-white">{firma.email}</a>
+                </dd>
+              </div>
+              <div>
                 <dt className="text-white/55">Instagram</dt>
                 <dd className="mt-0.5 font-medium">
                   <a href={`https://www.instagram.com/${firma.instagram}/`} target="_blank" rel="noopener noreferrer" className="underline decoration-white/30 underline-offset-4 hover:decoration-white">@{firma.instagram}</a>
