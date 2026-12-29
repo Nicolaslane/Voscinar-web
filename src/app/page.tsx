@@ -25,6 +25,15 @@ export default function Domov() {
         <div id="o-nas" className="vynor pointer-events-none absolute bottom-5 left-4 right-[4.75rem] [animation-delay:.25s] sm:bottom-8 sm:left-7 sm:right-auto sm:max-w-[31rem]">
           <h2 className="text-balance text-[clamp(1.35rem,2.6vw,2.1rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-white">{oNas.nadpis}</h2>
           <p className="mt-2 text-pretty text-[.9rem] leading-[1.5] text-white/80 sm:mt-3 sm:text-[1.02rem]">{oNas.text}</p>
+          <dl className="mt-3 flex [@media(max-height:480px)]:hidden gap-6 sm:mt-4 sm:gap-8">
+            {oNas.cisla.map((c) => (
+              <div key={c.popis} className="flex flex-col-reverse">
+                <dt className="text-[.75rem] text-white/70 sm:text-[.82rem]">{c.popis}</dt>
+                <dd className="text-[1.2rem] font-semibold leading-tight tracking-[-0.02em] text-white sm:text-[1.5rem]">{c.hodnota}</dd>
+              </div>
+            ))}
+          </dl>
+          <p className="mt-3 text-[.75rem] text-white/70 sm:text-[.85rem]">{oNas.oblast}</p>
         </div>
       </section>
 

@@ -11,8 +11,13 @@ export const video: { src?: string; poster?: string; nadpis?: string } = {
   poster: "/video/ukazka.jpg",
 };
 
-// Krátky text „o nás“ cez video na hlavnej stránke.
+// Krátky text „o nás“ cez video na hlavnej stránke (údaje z pôvodného webu firmy).
 export const oNas = {
-  nadpis: "Od prvého výkopu po hotový múr.",
-  text: "Sme Voščinár Group. Staviame oporné múry, kopeme základy, upravujeme terén a staráme sa o jarky, nádrže a brehy. Materiál dovezieme a zeminu odvezieme, takže všetko vybavíš na jednom mieste.",
+  nadpis: "Kvalitne, včas a\u00a0bez kompromisov.",
+  text: "Sme Voščinár Group. Robíme výkopy, terénne úpravy a oporné múry pre rodinné domy, firmy aj developerov. Obhliadka a nacenenie sú zadarmo.",
+  cisla: [
+    { hodnota: "5+", popis: "rokov skúseností" },
+    { hodnota: "100+", popis: "dokončených zákaziek" },
+  ],
+  oblast: "Trnava · Bratislava · Senec a okolie",
 };

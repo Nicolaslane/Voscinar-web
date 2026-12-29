@@ -2,16 +2,16 @@
 export const firma = {
   nazov: "Voščinár",
   podtitul: "Zemné a výkopové práce",
-  telefon: "+421 900 000 000", // DOPLNIŤ
+  telefon: "+421 944 755 735",
   email: "info@voscinar.sk", // DOPLNIŤ
-  adresa: "Slovensko", // DOPLNIŤ – sídlo / prevádzka
+  adresa: "Trnava · Bratislava · Senec", // DOPLNIŤ – sídlo / prevádzka
   ico: "", // DOPLNIŤ
   // stred oblasti, kde pôsobíme, a polomer v km (mapa)
   oblast: {
-    nazov: "Stredné Slovensko", // DOPLNIŤ
-    lat: 48.7363, // DOPLNIŤ
-    lng: 19.1462, // DOPLNIŤ
-    polomerKm: 50,
-    mesta: ["Banská Bystrica", "Zvolen", "Brezno", "Žiar nad Hronom"], // DOPLNIŤ
+    nazov: "Trnava, Bratislava, Senec a okolie",
+    lat: 48.2196, // Senec – približný stred oblasti
+    lng: 17.4,
+    polomerKm: 50, // DOPLNIŤ
+    mesta: ["Trnava", "Bratislava", "Senec"],
   },
 } as const;
