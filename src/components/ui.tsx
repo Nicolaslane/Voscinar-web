@@ -1,5 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { Logo } from "@/components/logo";
+import { firma } from "@/config/firma";
 
 /** Čierne pozadie s jemnou teplou žiarou (aby bolo vidno sklo). */
 export function Pozadie() {
@@ -11,8 +13,8 @@ export function Pozadie() {
   );
 }
 
-/** Obal podstránky: čierna, hlavička so šípkou späť a malým nadpisom. */
-export function Stranka({ spat, nadpis, children, siroka = false }: { spat: string; nadpis: string; children: ReactNode; siroka?: boolean }) {
+/** Obal podstránky: čierna, hlavička so šípkou späť a malým nadpisom (bez nadpisu je tam logo). */
+export function Stranka({ spat, nadpis, children, siroka = false }: { spat: string; nadpis?: string; children: ReactNode; siroka?: boolean }) {
   return (
     <main className="cierna relative min-h-dvh overflow-x-clip pb-24">
       <Pozadie />
@@ -23,7 +25,11 @@ export function Stranka({ spat, nadpis, children, siroka = false }: { spat: stri
       </Link>
       <div className={`relative mx-auto px-4 pt-[1.35rem] sm:px-6 sm:pt-[1.85rem] ${siroka ? "max-w-6xl" : "max-w-2xl"}`}>
         <header className="vynor mb-8 px-14 text-center">
-          <h1 className="truncate text-[clamp(1.1rem,2.2vw,1.45rem)] font-semibold tracking-[-0.02em] text-white/85">{nadpis}</h1>
+          {nadpis ? <h1 className="truncate text-[clamp(1.1rem,2.2vw,1.45rem)] font-semibold tracking-[-0.02em] text-white/85">{nadpis}</h1> : (
+            <Link href="/" aria-label={`${firma.nazov} – domov`} className="-mt-1.5 inline-block text-white">
+              <Logo nazov={firma.nazov} className="h-14 w-auto sm:h-16" />
+            </Link>
+          )}
         </header>
         {children}
       </div>

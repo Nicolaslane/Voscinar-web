@@ -18,14 +18,14 @@ export default async function Kategoria({ params }: PageProps<"/[kategoria]">) {
   const tel = firma.telefon.replace(/\s/g, "");
 
   return (
-    <Stranka spat="/" nadpis={firma.nazov}>
+    <Stranka spat="/">
       <div className="sklo vynor overflow-hidden rounded-[34px] p-3" style={{ animationDelay: "80ms" }}>
         <div className="relative aspect-[16/10] overflow-hidden rounded-[24px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={k.foto} alt={k.nazov} className="absolute inset-0 h-full w-full object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-5">
-            <h2 className="text-[clamp(1.6rem,5vw,2.2rem)] font-semibold leading-tight tracking-tight">{k.nazov}</h2>
+            <h1 className="text-[clamp(1.6rem,5vw,2.2rem)] font-semibold leading-tight tracking-tight">{k.nazov}</h1>
           </div>
         </div>
       </div>

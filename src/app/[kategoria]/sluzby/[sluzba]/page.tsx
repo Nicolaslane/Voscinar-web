@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { kategorie, najdiKategoriu } from "@/config/kategorie";
 import { firma } from "@/config/firma";
 import { Stranka, Tlacidlo } from "@/components/ui";
+import { Galeria } from "@/components/galeria";
 import { zdrojeFotiek } from "@/config/fotky-zdroje";
 
 export const dynamicParams = false;
@@ -54,16 +55,7 @@ export default async function Sluzba({ params }: PageProps<"/[kategoria]/sluzby/
         ))}
       </section>
 
-      {dalsie.length > 0 && (
-        <section className="vynor mt-5 grid grid-cols-2 gap-3" style={{ animationDelay: "340ms" }}>
-          {dalsie.map((f) => (
-            <div key={f} className="sklo rounded-[26px] p-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={f} alt={s.nazov} className="aspect-square w-full rounded-[20px] object-cover" />
-            </div>
-          ))}
-        </section>
-      )}
+      {dalsie.length > 0 && <Galeria fotky={dalsie} alt={s.nazov} />}
 
       {kredity.length > 0 && (
         <p className="mt-6 px-2 text-[11px] leading-relaxed text-white/35">
