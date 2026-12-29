@@ -9,7 +9,5 @@ export const zabery: Record<string, number> = {
   "drenaze-obkopavanie": 6,
   "uprava-terenu": 3,
   "spevnene-plochy": 3,
-  "odvoz-zeminy": 4,
-  "dovoz-materialu": 1,
   "zadrzne-nadrze": 5,
 };

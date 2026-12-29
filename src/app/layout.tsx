@@ -7,7 +7,7 @@ const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin", "latin-e
 
 export const metadata: Metadata = {
   title: `${firma.nazov} – ${firma.podtitul}`,
-  description: "Oporné múry, výkopy, terénne úpravy a odvoz zeminy – Trnava, Bratislava, Senec a okolie. Obhliadka zadarmo. Nakonfiguruj si prácu a hneď uvidíš cenu.",
+  description: "Oporné múry, výkopy, terénne úpravy a drenáže – Trnava, Bratislava, Senec a okolie. Obhliadka zadarmo. Nakonfiguruj si prácu a hneď uvidíš cenu.",
 };
 
 export const viewport: Viewport = { themeColor: "#000000" };

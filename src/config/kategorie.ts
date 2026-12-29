@@ -133,22 +133,6 @@ export const kategorie: Kategoria[] = [
         fotky: ["/foto/plochy-uvod.webp", "/foto/teren-5.webp", "/foto/plochy-3.webp", "/foto/teren-9.webp"],
         konfig: { sluzba: "uprava-terenu", hodnoty: { hutnenie: true } },
       },
-      {
-        slug: "odvoz-zeminy",
-        nazov: "Odvoz zeminy",
-        kratko: "Zemina, sutina, výkopok",
-        popis: ["Naložíme a odvezieme zeminu aj sutinu. Vopred vieš, koľkokrát sa auto otočí."],
-        fotky: ["/foto/praca-2.webp", "/foto/vykopy-3.webp"],
-        konfig: { sluzba: "odvoz-zeminy" },
-      },
-      {
-        slug: "dovoz-materialu",
-        nazov: "Dovoz materiálu",
-        kratko: "Štrk, piesok, kamenivo, ornica",
-        popis: ["Privezieme sypký materiál a vysypeme ho tam, kde ho potrebuješ – prípadne ho rovno rozhrnieme."],
-        fotky: ["/foto/praca-2.webp"],
-        konfig: { sluzba: "dovoz-materialu" },
-      },
     ],
   },
   {

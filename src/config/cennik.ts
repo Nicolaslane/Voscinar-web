@@ -22,15 +22,6 @@ export const cennik = {
   jazdaKm: 1.6, // € za km (tam aj späť)
   skladkaM3: 4, // € za m³ uloženia na skládke
 
-  // dovoz materiálu (€/t, hustota t/m³)
-  material: {
-    strk: { nazov: "Štrk 16–32", cena: 14, hustota: 1.6 },
-    piesok: { nazov: "Piesok 0–4", cena: 12, hustota: 1.5 },
-    kamenivo: { nazov: "Kamenivo 0–63 (podsyp)", cena: 11, hustota: 1.8 },
-    ornica: { nazov: "Ornica", cena: 9, hustota: 1.3 },
-  },
-  tatraT: 16, // koľko ton uvezie jedna Tatra
-
   // úprava terénu (€/m²)
   planirovanie: 1.8,
   hutnenie: 1.2,

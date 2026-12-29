@@ -145,67 +145,6 @@ export const sluzby: Sluzba[] = [
     },
   },
   {
-    slug: "odvoz-zeminy",
-    nazov: "Odvoz zeminy",
-    kratko: "Odvezieme zeminu, sutinu, výkopok",
-    pouzitie: "Koľko zeminy treba odviezť a ako ďaleko – spočítame, koľkokrát sa Tatra otočí.",
-    polia: [
-      { key: "V", typ: "cislo", label: "Objem zeminy (v zemi)", jednotka: "m³", min: 1, max: 1000, krok: 1, predvolene: 45 },
-      { key: "km", typ: "cislo", label: "Vzdialenosť na skládku", jednotka: "km", min: 1, max: 80, krok: 1, predvolene: 10 },
-      { key: "nakladka", typ: "prepinac", label: "Naloženie bagrom", popis: "Zeminu na kope naložíme naším bagrom", predvolene: true },
-    ],
-    vypocet(h) {
-      const V = num(h, "V"), km = num(h, "km");
-      const o = odvoz(V, km);
-      const riadky: Riadok[] = [
-        { nazov: "Odvoz Tatrou", detail: `${o.jazdy} × jazda, ${km} km`, suma: o.doprava },
-        { nazov: "Uloženie na skládke", detail: `${fmt(o.naKorbe)} m³`, suma: o.skladka },
-      ];
-      if (h.nakladka) riadky.push({ nazov: "Naloženie bagrom", detail: `${fmt(V)} m³ × 3 €`, suma: V * 3 }, { nazov: "Presun techniky", suma: cennik.presunTechniky });
-      return {
-        scena: { kopa: o.naKorbe, tatra: { jazdy: o.jazdy, rezim: "odvoz", farbaNakladu: "#7a5232" }, bager: Boolean(h.nakladka) },
-        udaje: [
-          { label: "Na korbe (nakyprená)", hodnota: `${fmt(o.naKorbe)} m³` },
-          { label: "Jazdy Tatrou", hodnota: `${o.jazdy}×`, zvyraznit: true },
-          { label: "Najazdené km", hodnota: `${fmt(o.jazdy * km * 2, 0)} km` },
-        ],
-        riadky,
-      };
-    },
-  },
-  {
-    slug: "dovoz-materialu",
-    nazov: "Dovoz materiálu",
-    kratko: "Štrk, piesok, kamenivo, ornica",
-    pouzitie: "Vyber materiál a množstvo – privezieme ho Tatrou a vysypeme, kam potrebuješ.",
-    polia: [
-      { key: "mat", typ: "vyber", label: "Materiál", moznosti: Object.entries(cennik.material).map(([value, m]) => ({ value, label: `${m.nazov} – ${m.cena} €/t` })), predvolene: "strk" },
-      { key: "V", typ: "cislo", label: "Množstvo", jednotka: "m³", min: 1, max: 300, krok: 1, predvolene: 12 },
-      { key: "km", typ: "cislo", label: "Vzdialenosť k vám", jednotka: "km", min: 1, max: 80, krok: 1, predvolene: 15 },
-      { key: "rozhrnutie", typ: "prepinac", label: "Rozhrnutie bagrom", popis: "Materiál po vysypaní rozhrnieme", predvolene: false },
-    ],
-    vypocet(h) {
-      const m = cennik.material[(h.mat as keyof typeof cennik.material) ?? "strk"] ?? cennik.material.strk;
-      const V = num(h, "V"), km = num(h, "km");
-      const t = V * m.hustota;
-      const jazdy = Math.max(1, Math.ceil(t / cennik.tatraT));
-      const riadky: Riadok[] = [
-        { nazov: m.nazov, detail: `${fmt(t)} t × ${m.cena} €`, suma: t * m.cena },
-        { nazov: "Doprava Tatrou", detail: `${jazdy} × jazda, ${km} km`, suma: jazdy * (cennik.jazda + km * 2 * cennik.jazdaKm) },
-      ];
-      if (h.rozhrnutie) riadky.push({ nazov: "Rozhrnutie bagrom", detail: `${fmt(V)} m³ × 4 €`, suma: V * 4 }, { nazov: "Presun techniky", suma: cennik.presunTechniky });
-      const farba = { strk: "#a8a29e", piesok: "#e8c98a", kamenivo: "#8b8680", ornica: "#4a3424" }[h.mat as string] ?? "#a8a29e";
-      return {
-        scena: { kopa: V, tatra: { jazdy, rezim: "dovoz", farbaNakladu: farba }, bager: Boolean(h.rozhrnutie) },
-        udaje: [
-          { label: "Hmotnosť", hodnota: `${fmt(t)} t` },
-          { label: "Jazdy Tatrou", hodnota: `${jazdy}×`, zvyraznit: true },
-        ],
-        riadky,
-      };
-    },
-  },
-  {
     slug: "uprava-terenu",
     nazov: "Úprava terénu",
     kratko: "Planírovanie, zarovnanie, hutnenie",
