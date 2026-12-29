@@ -137,9 +137,9 @@ export const kategorie: Kategoria[] = [
   },
   {
     slug: "kanalizacie",
-    nazov: "Kanalizácie a vodohospodárstvo",
-    kratko: "Zádržné nádrže, čistenie jarkov a spevnenie brehov.",
-    foto: "/foto/praca-3.webp",
+    nazov: "Zádržné jazerá a vodohospodárstvo",
+    kratko: "Zádržné jazerá, retenčné nádrže a čistenie jarkov.",
+    foto: "/foto/jazera-uvod.webp",
     sluzby: [
       {
         slug: "zadrzne-nadrze",
@@ -161,16 +161,6 @@ export const kategorie: Kategoria[] = [
           "Obnovíme pôvodný profil a spád, nánosy naložíme a odvezieme.",
         ],
         fotky: ["/foto/jarky-vlastne-1.webp", "/foto/jarky-vlastne-3.webp", "/foto/jarky-vlastne-2.webp", "/foto/jarky-vlastne-4.webp"],
-      },
-      {
-        slug: "vodohospodarske-prace",
-        nazov: "Spevnenie brehov a vodohospodárske práce",
-        kratko: "Brehy, toky, protipovodňové úpravy",
-        popis: [
-          "Spevňujeme brehy potokov a kanálov lomovým kameňom, upravujeme koryta a robíme protipovodňové valy a priepusty.",
-          "Práce pri vode robíme šetrne a podľa podmienok správcu toku.",
-        ],
-        fotky: ["/foto/vodohosp-1.webp", "/foto/vodohosp-2.webp"],
       },
     ],
   },

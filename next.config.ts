@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     ["odvoz-zeminy", "dovoz-materialu"].flatMap((s) => [
       { source: `/vykopy/sluzby/${s}`, destination: "/vykopy/sluzby", permanent: false },
       { source: `/sluzby/${s}`, destination: "/vykopy/sluzby", permanent: false },
-    ]),
+    ]).concat({ source: "/kanalizacie/sluzby/vodohospodarske-prace", destination: "/kanalizacie/sluzby", permanent: false }),
 };
 
 export default nextConfig;
