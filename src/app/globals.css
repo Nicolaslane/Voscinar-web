@@ -118,3 +118,19 @@ html:has(.cierna), html:has(.cierna) body { background: #000; color: #fff; }
 /* záber v konfigurátore */
 @keyframes film-nastup { from { opacity: 0 } }
 .film-nastup { animation: film-nastup .8s ease-out both; }
+
+html:has(.cierna) { scroll-behavior: smooth; }
+
+/* recenzie: oblačik s chvostíkom a tri rady, ktoré idú dokola */
+.oblacik { position: relative; border-radius: 26px; background: #1a1a1c; box-shadow: inset 0 1px 0 rgba(255,255,255,.12); }
+.oblacik::after { content: ""; position: absolute; left: 30px; bottom: -11px; width: 24px; height: 12px; background: #1a1a1c; clip-path: path("M0 0 H24 C15 1 8 5 3 12 C4 7 3 3 0 0 Z"); }
+.rad { overflow: hidden; -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); }
+.rad-pas { display: flex; width: max-content; animation: rad var(--cas) linear infinite; }
+.rad-doprava { animation-direction: reverse; }
+@keyframes rad { to { transform: translate3d(-50%, 0, 0); } }
+@media (hover: hover) { .rad:hover .rad-pas { animation-play-state: paused; } }
+@media (prefers-reduced-motion: reduce) {
+  html:has(.cierna) { scroll-behavior: auto; }
+  .rad { overflow-x: auto; }
+  .rad-pas { animation: none; }
+}
