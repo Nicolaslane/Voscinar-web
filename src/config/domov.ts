@@ -13,8 +13,8 @@ export const video: { src?: string; poster?: string; nadpis?: string } = {
 
 // Krátky text „o nás“ cez video na hlavnej stránke (údaje z pôvodného webu firmy).
 export const oNas = {
-  nadpis: "Kvalitne, včas a\u00a0bez kompromisov.",
-  text: "Sme Voščinár Group. Robíme výkopy, terénne úpravy a oporné múry pre rodinné domy, firmy aj developerov. Obhliadka a nacenenie sú zadarmo.",
+  nadpis: ["Každú službu vyriešime", "na kľúč"], // druhá časť je zelená
+  sluzby: ["Oporné múry", "spevnené plochy", "zádržné jazerá", "drenáže"],
   cisla: [
     { hodnota: "5+", popis: "rokov skúseností" },
     { hodnota: "100+", popis: "dokončených zákaziek" },

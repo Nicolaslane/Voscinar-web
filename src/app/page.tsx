@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Pozadie } from "@/components/ui";
 import { Hlavicka } from "@/components/hlavicka";
 import { Recenzie } from "@/components/recenzie";
@@ -19,10 +20,18 @@ export default function Domov() {
         <div aria-hidden className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,rgba(0,0,0,.5),transparent_24%,transparent_80%,#000)]" />
         {/* tmavší spodok len pod textom, aby sa dal čítať */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(to_top,rgba(0,0,0,.85),rgba(0,0,0,.5)_50%,transparent)] sm:h-[70%] sm:bg-[radial-gradient(ellipse_65%_95%_at_0%_100%,rgba(0,0,0,.85),rgba(0,0,0,.45)_55%,transparent)]" />
-        <div className="vynor pointer-events-none absolute bottom-5 left-4 right-[4.75rem] [animation-delay:.25s] sm:bottom-8 sm:left-7 sm:right-auto sm:max-w-[31rem]">
-          <h1 className="text-balance text-[clamp(1.35rem,2.6vw,2.1rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-white">{oNas.nadpis}</h1>
-          <p className="mt-2 text-pretty text-[.9rem] leading-[1.5] text-white/80 sm:mt-3 sm:text-[1.02rem]">{oNas.text}</p>
-          <dl className="mt-3 flex [@media(max-height:480px)]:hidden gap-6 sm:mt-4 sm:gap-8">
+        <div className="vynor pointer-events-none absolute bottom-5 left-4 right-[4.75rem] [animation-delay:.25s] sm:bottom-8 sm:left-7 sm:right-auto sm:max-w-[min(46rem,60vw)]">
+          <h1 className="text-[clamp(1.75rem,8.4vw,2.35rem)] font-extrabold uppercase leading-[1.02] tracking-[-0.03em] text-white sm:text-[clamp(2.4rem,4.6vw,4.25rem)] [@media(max-height:480px)]:text-[1.75rem]">
+            {oNas.nadpis[0]} <span className="whitespace-nowrap text-[#19ff0a]">{oNas.nadpis[1]}</span>
+          </h1>
+          <p className="mt-3 text-pretty text-[1rem] font-bold leading-[1.35] text-white sm:mt-4 sm:text-[1.3rem]">
+            {oNas.sluzby.join(", ")} <span className="text-[#19ff0a]">a&nbsp;omnoho viac.</span>
+          </p>
+          <p className="mt-1.5 text-pretty text-[1rem] font-bold leading-[1.35] text-white sm:mt-2 sm:text-[1.3rem]">
+            Stačí nás <a href="#kontakt" className="pointer-events-auto text-[#19ff0a] underline decoration-2 underline-offset-4">kontaktovať</a> alebo{" "}
+            <Link href="/dopyt" className="pointer-events-auto whitespace-nowrap text-[#19ff0a] underline decoration-2 underline-offset-4">zaslať dopyt!</Link>
+          </p>
+          <dl className="mt-3 flex [@media(max-height:680px)]:hidden gap-6 sm:mt-4 sm:gap-8">
             {oNas.cisla.map((c) => (
               <div key={c.popis} className="flex flex-col-reverse">
                 <dt className="text-[.75rem] text-white/70 sm:text-[.82rem]">{c.popis}</dt>
