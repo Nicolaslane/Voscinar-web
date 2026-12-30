@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type PointerEvent as PE } from "react";
+import type { PolozkaSluzby } from "@/config/kategorie";
 
 /** Pružina: hodnota x beží k cieľu a s rýchlosťou v (tuhosť k, tlmenie c). */
 type Pruzina = { x: number; v: number; ciel: number };
@@ -16,11 +18,13 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const obmedz = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 /**
- * Mriežka fotiek. Po ťuknutí sa fotka aj s bublinou plynulo zväčší zo svojho miesta,
+ * Prehliadač fotiek: `male` sú malé fotky na stránke, z ktorých sa zväčšuje, `otvor(i)` otvorí i-tu, `okno` treba vykresliť.
+ * Pri `jedna` je na stránke len jeden náhľad (male[0]) a zväčšujú sa z neho všetky fotky.
+ * Po ťuknutí sa fotka aj s bublinou plynulo zväčší zo svojho miesta,
  * potiahnutím sa preskočí na ďalšiu a zavretím (ťuknutie, potiahnutie zvislo, Esc) sa vráti späť.
  * Pohyb kreslí jedna slučka mimo Reactu, aby bol plynulý aj na mobile.
  */
-export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
+function useGaleria(fotky: string[], alt: string, jedna = false) {
   const n = fotky.length;
   const [otvorena, setOtvorena] = useState(false);
   const [aktualna, setAktualna] = useState(0);
@@ -36,6 +40,7 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
     raf: 0, cas: 0, tah: false, ukazana: -1,
   });
 
+  const mala = useCallback((i: number) => male.current[jedna ? 0 : i], [jedna]);
   const index = useCallback((x: number) => ((Math.round(x) % n) + n) % n, [n]);
 
   const kresli = useCallback(() => {
@@ -44,7 +49,7 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
     const vw = d.clientWidth, vh = d.clientHeight;
     const maxW = Math.min(vw * (vw < 640 ? 0.84 : 0.72), 1100), maxH = vh * 0.76, okraj = vw < 640 ? 8 : 10;
     const rozmer = (i: number) => {
-      const img = male.current[i]?.querySelector("img");
+      const img = velke.current[i]?.querySelector("img");
       const pomer = img?.naturalWidth ? img.naturalWidth / img.naturalHeight : 1;
       const w = Math.min(maxW - okraj * 2, (maxH - okraj * 2) * pomer);
       return { w: w + okraj * 2, h: w / pomer + okraj * 2 };
@@ -64,7 +69,7 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
       let radius = 32, pad = okraj;
       const mierka = (1 - 0.14 * Math.min(a, 1.5)) * (1 - Math.min(0.05, Math.abs(s.p.v) * 0.008)) * (1 - Math.min(0.16, Math.abs(s.y.x) / 1600));
       if (i === stred && z < 0.9995) {
-        const b = male.current[i]?.getBoundingClientRect();
+        const b = mala(i)?.getBoundingClientRect();
         if (b) {
           w = mix(b.width, w, z); h = mix(b.height, h, z);
           cx = mix(b.left + b.width / 2, cx, z); cy = mix(b.top + b.height / 2, cy, z);
@@ -76,7 +81,9 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
       el.style.padding = `${pad}px`;
       el.style.borderRadius = `${radius}px`;
       el.style.zIndex = String(10 - Math.round(a * 4));
-      el.style.opacity = String(i === stred ? 1 : zc * zc * obmedz(1.5 - a, 0, 0.5) * 2 * mix(1, 0.55, Math.min(a, 1)));
+      // z jedného náhľadu: iná fotka sa na konci rozplynie do náhľadu
+      const doNahladu = jedna && i > 0 ? obmedz(z / 0.3, 0, 1) : 1;
+      el.style.opacity = String(i === stred ? doNahladu : zc * zc * obmedz(1.5 - a, 0, 0.5) * 2 * mix(1, 0.55, Math.min(a, 1)));
       el.style.transform = `translate3d(${cx - w / 2}px, ${cy - h / 2}px, 0) perspective(1100px) rotateY(${obmedz(o, -1.5, 1.5) * -26 * zc}deg) scale(${mix(1, mierka, zc)})`;
       const obal = el.firstElementChild as HTMLElement, img = obal.firstElementChild as HTMLElement;
       obal.style.borderRadius = `${radius - pad}px`;
@@ -87,7 +94,7 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
     if (ovladanie.current) ovladanie.current.style.opacity = String(tma);
     male.current.forEach((b, i) => b && (b.style.opacity = i === stred && s.z.x + s.z.ciel > 0 ? "0" : ""));
     if (stred !== s.ukazana) { s.ukazana = stred; setAktualna(stred); }
-  }, [index, n]);
+  }, [index, jedna, mala, n]);
 
   const skonci = useCallback(() => {
     const s = m.current;
@@ -96,9 +103,9 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
     s.z = { x: 0, v: 0, ciel: 0 };
     male.current.forEach((b) => b && (b.style.opacity = ""));
     if (dialog.current?.open) dialog.current.close();
-    male.current[index(s.p.x)]?.focus({ preventScroll: true });
+    mala(index(s.p.x))?.focus({ preventScroll: true });
     setOtvorena(false);
-  }, [index]);
+  }, [index, mala]);
 
   const spusti = useCallback(() => {
     const s = m.current;
@@ -141,11 +148,11 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
     if (s.z.ciel === 0) return;
     s.p.ciel = Math.round(s.p.x);
     // fotka sa vracia na svoje miesto – ak je mimo obrazovky, stránka sa k nej pod závesom posunie
-    const b = male.current[index(s.p.ciel)], r = b?.getBoundingClientRect();
+    const b = mala(index(s.p.ciel)), r = b?.getBoundingClientRect();
     if (b && r && (r.top < 0 || r.bottom > innerHeight)) b.scrollIntoView({ block: "center", behavior: "instant" });
     s.z.ciel = 0;
     spusti();
-  }, [index, spusti]);
+  }, [index, mala, spusti]);
 
   const posun = useCallback((o: number) => {
     const s = m.current;
@@ -232,19 +239,11 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
     }
   };
 
-  const sipka = "sklo sklo-tlacidlo pointer-events-auto absolute top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full sm:grid";
-  return (
-    <>
-      <section className="vynor mt-5 grid grid-cols-2 gap-3" style={{ animationDelay: "340ms" }}>
-        {fotky.map((f, i) => (
-          <button key={f} ref={(e) => { male.current[i] = e; }} type="button" onClick={() => otvor(i)} aria-label={`Zväčšiť fotku ${i + 1} z ${n}`} className="sklo galeria-mala cursor-zoom-in rounded-[26px] p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={f} alt={alt} draggable={false} className="aspect-square w-full rounded-[20px] object-cover" />
-          </button>
-        ))}
-      </section>
+  // načítava sa len okolie otvorenej fotky, aby sa na mobile nesťahovalo všetko naraz
+  const blizko = (i: number) => { const o = Math.abs(i - aktualna); return Math.min(o, n - o) <= 2; };
 
-      {otvorena && (
+  const sipka = "sklo sklo-tlacidlo pointer-events-auto absolute top-1/2 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full sm:grid";
+  const okno = otvorena && (
         <dialog ref={dialog} aria-label={`Fotky – ${alt}`} onCancel={(e) => { e.preventDefault(); zavri(); }} onClose={skonci} className="fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden bg-transparent p-0 text-white outline-none backdrop:bg-transparent">
           <div ref={zaves} className="absolute inset-0 bg-black/90" style={{ opacity: 0 }} />
           <div onPointerDown={dolu} onPointerMove={pohyb} onPointerUp={hore} onPointerCancel={hore} className="absolute inset-0 cursor-grab touch-none select-none active:cursor-grabbing">
@@ -252,7 +251,7 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
               <div key={f} ref={(e) => { velke.current[i] = e; }} className="galeria-velka absolute left-0 top-0" style={{ visibility: "hidden" }}>
                 <div className="h-full w-full overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={f} alt={i === aktualna ? `${alt} – fotka ${i + 1}` : ""} draggable={false} className="h-full w-full object-cover" />
+                  <img src={blizko(i) ? f : undefined} onLoad={kresli} alt={i === aktualna ? `${alt} – fotka ${i + 1}` : ""} draggable={false} className="h-full w-full object-cover" />
                 </div>
               </div>
             ))}
@@ -274,7 +273,56 @@ export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
             )}
           </div>
         </dialog>
-      )}
+  );
+  return { male, otvor, okno };
+}
+
+/** Mriežka fotiek na stránke služby. */
+export function Galeria({ fotky, alt }: { fotky: string[]; alt: string }) {
+  const { male, otvor, okno } = useGaleria(fotky, alt);
+  const n = fotky.length;
+  return (
+    <>
+      <section className="vynor mt-5 grid grid-cols-2 gap-3" style={{ animationDelay: "340ms" }}>
+        {fotky.map((f, i) => (
+          <button key={f} ref={(e) => { male.current[i] = e; }} type="button" onClick={() => otvor(i)} aria-label={`Zväčšiť fotku ${i + 1} z ${n}`} className="sklo galeria-mala cursor-zoom-in rounded-[26px] p-2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={f} alt={alt} draggable={false} className="aspect-square w-full rounded-[20px] object-cover" />
+          </button>
+        ))}
+      </section>
+      {okno}
     </>
+  );
+}
+
+const tlacidlo = "sklo-tlacidlo flex h-11 min-w-0 flex-1 items-center justify-center rounded-full px-1 text-[clamp(.7rem,3.6vw,.95rem)] tracking-[-0.01em] font-semibold sm:h-12 sm:flex-none sm:px-6";
+
+/** Služba v zozname kategórie: vľavo náhľad, vedľa názov a popis, pod tým Konfigurovať · Kontaktovať · Galéria. */
+export function KartaSluzby({ kategoria, sluzba, oneskorenie = 0 }: { kategoria: string; sluzba: PolozkaSluzby; oneskorenie?: number }) {
+  const { male, otvor, okno } = useGaleria(sluzba.fotky, sluzba.nazov, true);
+  const detail = `/${kategoria}/sluzby/${sluzba.slug}`;
+  return (
+    <article id={sluzba.slug} className="sklo vynor scroll-mt-6 rounded-[30px] p-3 sm:rounded-[34px] sm:p-4" style={{ animationDelay: `${oneskorenie}ms` }}>
+      <div className="grid grid-cols-[38%_1fr] items-center gap-x-4 gap-y-3.5 sm:grid-cols-[minmax(0,19rem)_1fr] sm:gap-x-7 sm:gap-y-0">
+        <button ref={(e) => { male.current[0] = e; }} type="button" onClick={() => otvor(0)} aria-label={`Otvoriť galériu – ${sluzba.nazov}`} className="galeria-mala relative aspect-square cursor-zoom-in overflow-hidden rounded-[22px] sm:row-span-2 sm:aspect-[4/3] sm:rounded-[24px]">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={sluzba.fotky[0]} alt={sluzba.nazov} draggable={false} className="absolute inset-0 h-full w-full object-cover" />
+        </button>
+        <div className="min-w-0 pr-1 sm:self-end sm:pr-4">
+          <h2 className="text-balance text-[clamp(1.1rem,4.9vw,1.3rem)] font-semibold leading-[1.18] tracking-[-0.02em] sm:text-[1.55rem]">
+            <Link href={detail}>{sluzba.nazov}</Link>
+          </h2>
+          <p className="mt-1.5 text-[.92rem] leading-snug text-white/60 sm:hidden">{sluzba.kratko}</p>
+          <p className="mt-2 hidden text-pretty text-[1rem] leading-relaxed text-white/60 sm:block">{sluzba.popis[0]}</p>
+        </div>
+        <div className="col-span-2 flex gap-2 sm:col-span-1 sm:col-start-2 sm:mt-5 sm:self-start">
+          {sluzba.konfig && <Link href={`/${kategoria}/konfigurator?sluzba=${sluzba.slug}`} className={`${tlacidlo} bg-white text-black`}>Konfigurovať</Link>}
+          <Link href={`/${kategoria}/dopyt?sluzba=${sluzba.slug}`} className={`${tlacidlo} sklo`}>Kontaktovať</Link>
+          <button type="button" onClick={() => otvor(0)} className={`${tlacidlo} sklo`}>Galéria</button>
+        </div>
+      </div>
+      {okno}
+    </article>
   );
 }

@@ -4,7 +4,7 @@ import { kategorie, najdiKategoriu } from "@/config/kategorie";
 import { firma } from "@/config/firma";
 import { Stranka, Tlacidlo } from "@/components/ui";
 import { Galeria } from "@/components/galeria";
-import { zdrojeFotiek } from "@/config/fotky-zdroje";
+import { ZdrojeFotiek } from "@/components/zdroje-fotiek";
 
 export const dynamicParams = false;
 export const generateStaticParams = () => kategorie.flatMap((k) => k.sluzby.map((s) => ({ kategoria: k.slug, sluzba: s.slug })));
@@ -25,10 +25,9 @@ export default async function Sluzba({ params }: PageProps<"/[kategoria]/sluzby/
   const { k, s } = await najdi(params);
   if (!k || !s) notFound();
   const [hlavna, ...dalsie] = s.fotky;
-  const kredity = s.fotky.filter((f) => zdrojeFotiek[f]);
 
   return (
-    <Stranka spat={`/${k.slug}/sluzby`} nadpis={k.nazov}>
+    <Stranka spat={`/${k.slug}`} nadpis={k.nazov}>
       <div className="sklo vynor overflow-hidden rounded-[34px] p-3" style={{ animationDelay: "80ms" }}>
         <div className="relative aspect-[16/10] overflow-hidden rounded-[24px]">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -57,31 +56,7 @@ export default async function Sluzba({ params }: PageProps<"/[kategoria]/sluzby/
 
       {dalsie.length > 0 && <Galeria fotky={dalsie} alt={s.nazov} />}
 
-      {kredity.length > 0 && (
-        <p className="mt-6 px-2 text-[11px] leading-relaxed text-white/35">
-          Ilustračné foto (Wikimedia Commons):{" "}
-          {kredity.map((f, i) => {
-            const z = zdrojeFotiek[f];
-            return (
-              <span key={f}>
-                {i > 0 && " · "}
-                <a href={z.zdroj} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 hover:text-white/60">
-                  {z.autor}
-                </a>
-                {", "}
-                {z.licenciaUrl ? (
-                  <a href={z.licenciaUrl} target="_blank" rel="noopener noreferrer" className="underline decoration-white/20 hover:text-white/60">
-                    {z.licencia}
-                  </a>
-                ) : (
-                  z.licencia
-                )}
-              </span>
-            );
-          })}
-          . Fotky boli orezané a zmenšené.
-        </p>
-      )}
+      <ZdrojeFotiek fotky={s.fotky} />
     </Stranka>
   );
 }

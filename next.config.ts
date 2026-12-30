@@ -8,9 +8,13 @@ const nextConfig: NextConfig = {
   // zrušené služby – staré odkazy idú na prehľad výkopov
   redirects: async () =>
     ["odvoz-zeminy", "dovoz-materialu"].flatMap((s) => [
-      { source: `/vykopy/sluzby/${s}`, destination: "/vykopy/sluzby", permanent: false },
-      { source: `/sluzby/${s}`, destination: "/vykopy/sluzby", permanent: false },
-    ]).concat({ source: "/kanalizacie/sluzby/vodohospodarske-prace", destination: "/kanalizacie/sluzby", permanent: false }),
+      { source: `/vykopy/sluzby/${s}`, destination: "/vykopy", permanent: false },
+      { source: `/sluzby/${s}`, destination: "/vykopy", permanent: false },
+    ]).concat(
+      { source: "/kanalizacie/sluzby/vodohospodarske-prace", destination: "/kanalizacie", permanent: false },
+      // prehľad služieb je priamo na stránke kategórie
+      { source: "/:kategoria(oporne-mury|vykopy|kanalizacie)/sluzby", destination: "/:kategoria", permanent: false },
+    ),
 };
 
 export default nextConfig;
